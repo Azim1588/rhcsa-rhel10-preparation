@@ -20,7 +20,7 @@ The objective is to develop conceptual understanding, independent implementation
 | L1 | Can explain the concept |
 | L2 | Can implement with guidance |
 | L3 | Can implement independently |
-| L4 | Can implement, troubleshoot and verify persistence where applicable |
+| L4 | Can implement, troubleshoot, explain and verify persistence where applicable |
 
 ## 3. Exam Domain Progress
 
@@ -87,9 +87,9 @@ The objective is to develop conceptual understanding, independent implementation
 | Metric | Result |
 |---|---|
 | Total lessons | 14 |
-| Lessons studied and documented | 5 |
-| Remaining lessons | 9 |
-| Lesson coverage | 35.7% |
+| Lessons studied and documented | 6 |
+| Remaining lessons | 8 |
+| Lesson coverage | 42.9% |
 | Current mastery | L2 (Partial) |
 | Target mastery | L4 |
 | Independent assessment | Pending |
@@ -100,25 +100,52 @@ Lesson coverage measures progress through the learning material. It does not rep
 
 #### Concepts Covered
 
+**Linux Fundamentals**
+
 - Linux operating system fundamentals.
 - Red Hat Enterprise Linux architecture.
 - Linux kernel and user space.
 - System administration responsibilities.
 - Terminal and Bash shell.
+
+**Command Execution**
+
 - Built-in and external commands.
 - Environment variables and PATH.
 - Command execution and exit statuses.
-- Linux filesystem hierarchy.
-- Virtual filesystems and mount points.
 - Command options and arguments.
 - Shell quoting and escaping.
 - Shell expansion and command substitution.
 - Conditional command execution.
+
+**Filesystem and Path Navigation**
+
+- Linux filesystem hierarchy.
+- Virtual filesystems and mount points.
 - Absolute and relative paths.
 - Working directory navigation.
 - Logical and physical path resolution.
 
+**File and Directory Management**
+
+- Files, directories and filesystem metadata.
+- Introduction to inodes and directory entries.
+- File creation and timestamp management.
+- Directory creation and recursive directory structures.
+- File and directory copying.
+- Recursive and archive copying.
+- File movement and renaming.
+- Inode behavior during copying and moving.
+- Interactive overwrite protection.
+- Safe file and directory removal.
+- File types and content identification.
+- Access, modification, change and birth timestamps.
+- File and directory searching.
+- Line-based and byte-based file comparison.
+
 #### Practical Skills Practiced
+
+**System Inspection**
 
 - Inspecting operating system information.
 - Inspecting hardware and system resources.
@@ -126,15 +153,63 @@ Lesson coverage measures progress through the learning material. It does not rep
 - Identifying command types.
 - Inspecting environment variables.
 - Troubleshooting PATH configuration.
+
+**Filesystem Navigation**
+
 - Navigating the Linux filesystem hierarchy.
 - Inspecting filesystem types and mount points.
+- Navigating using absolute and relative paths.
+- Resolving paths using `realpath` and `readlink`.
+- Troubleshooting path-related errors.
+
+**Command Execution**
+
 - Executing commands with different options.
 - Working with filenames containing spaces.
 - Using shell expansion and glob patterns.
 - Executing conditional commands.
-- Navigating using absolute and relative paths.
-- Resolving paths using realpath and readlink.
-- Troubleshooting path-related errors.
+- Inspecting command documentation.
+
+**File and Directory Operations**
+
+- Creating files using `touch`.
+- Creating directory structures using `mkdir`.
+- Copying files and directories using `cp`.
+- Preserving file attributes using `cp -a`.
+- Moving and renaming files using `mv`.
+- Preventing unintended overwrites using interactive options.
+- Removing files using `rm`.
+- Removing empty directories using `rmdir`.
+- Safely removing nested directory structures.
+- Inspecting file metadata using `stat`.
+- Identifying file types using `file`.
+- Comparing inode numbers using `ls -i`.
+- Searching for files using `find`.
+- Executing commands against search results using `find -exec`.
+- Comparing file contents using `diff` and `cmp`.
+- Verifying file operation results.
+
+#### Latest Guided Lab Results
+
+| Exercise | Result |
+|---|---|
+| Directory structure creation | Passed |
+| File creation and timestamps | Passed |
+| File and directory copying | Passed |
+| File movement and renaming | Passed |
+| Interactive overwrite protection | Passed |
+| Safe file and directory removal | Passed |
+| File metadata and type inspection | Passed |
+| Filesystem searching | Passed |
+| File comparison | Passed |
+
+**Lesson:** 01.2.5 — File and Directory Management.
+
+**Guided lab result:** 9 of 9 exercises passed.
+
+**Mastery:** L2.
+
+Independent implementation and formal troubleshooting assessments remain pending.
 
 #### Module Completion Checklist
 
@@ -147,25 +222,27 @@ Lesson coverage measures progress through the learning material. It does not rep
 - [ ] Complete final practical assessment.
 - [ ] Collect practical screenshots.
 - [ ] Finalize module documentation.
-- [ ] Commit and push completed documentation.
+- [ ] Commit and push final module documentation.
 - [ ] Achieve target mastery level.
 
 #### Outstanding Verification
 
 - [ ] Confirm remaining verification exercises from Lesson 01.2.3.
 - [ ] Review terminal output for Lesson 01.2.4.
-- [ ] Complete independent exercises for completed lessons.
-- [ ] Collect screenshots for completed lessons.
+- [ ] Complete independent exercises for studied lessons.
+- [ ] Complete independent file management exercises.
+- [ ] Complete formal troubleshooting exercises.
+- [ ] Collect screenshots for studied lessons.
 
 #### Documentation Progress
 
 | Document | Status |
 |---|---|
-| README.md | In Progress |
-| concepts.md | In Progress |
-| guided-labs.md | In Progress |
+| README.md | Initialization Pending |
+| concepts.md | In Progress — Documented through Lesson 01.2.5 |
+| guided-labs.md | In Progress — Documented through Lesson 01.2.5 |
 | independent-labs.md | Pending |
-| troubleshooting.md | In Progress |
+| troubleshooting.md | In Progress — Documented through Lesson 01.2.5 |
 | assessment.md | Pending |
 | images/ | Deferred |
 
@@ -175,30 +252,92 @@ Lesson coverage measures progress through the learning material. It does not rep
 
 **Working branch:** study/01-essential-tools
 
-**Next planned commit:**
+**Remote branch:** origin/study/01-essential-tools
+
+**Branch strategy:** Complete and assess Module 01 on the study branch before merging into main.
+
+##### Completed Git Checkpoints
+
+| Commit | Description | Status |
+|---|---|---|
+| `3ebcab3` | Initialize RHCSA RHEL 10 preparation repository | Completed |
+| `c778290` | Document Linux fundamentals, command execution and filesystem hierarchy | Completed |
+| `5b0fc52` | Document command structure, path navigation and file management | Completed |
+
+##### Latest Learning Checkpoint
+
+**Commit:** `5b0fc52`
+
+**Commit message:**
 
 ```text
 docs: document command structure, path navigation and file management
 ```
 
-The next commit will include documentation for:
+This checkpoint includes documentation for:
 
 - Lesson 01.2.3 — Command Structure and Execution.
 - Lesson 01.2.4 — Absolute and Relative Paths.
 - Lesson 01.2.5 — File and Directory Management.
 - Updated progress tracker.
+- Recovered cumulative learning documentation.
+
+The checkpoint was successfully committed and pushed to GitHub.
+
+##### Documentation Recovery
+
+An accidental document replacement removed previous lessons from `concepts.md` and `guided-labs.md`.
+
+The affected documents were reconstructed using previous document versions and backups of the latest lesson.
+
+Recovery verification confirmed:
+
+- All six expected concept lesson headings were present.
+- All five expected guided lab lesson headings were present.
+- All five expected troubleshooting lesson headings were present.
+- Git whitespace validation passed.
+- Recovered documentation was successfully committed and pushed.
+- The working tree was clean after the push.
+- The main branch remained unchanged.
+
+##### Documentation Maintenance Checkpoint
+
+**Status:** In Progress.
+
+**Objectives:**
+
+- [x] Recover cumulative learning documentation.
+- [x] Verify lesson headings.
+- [x] Commit and push recovered documentation.
+- [x] Synchronize progress tracker with Lesson 01.2.5.
+- [ ] Update root README progress.
+- [ ] Initialize Module 01 README.
+- [ ] Commit and push documentation maintenance changes.
+
+**Planned commit:**
+
+```text
+docs: synchronize module progress and initialize essential tools overview
+```
 
 #### Current Learning Position
 
-**Last lesson studied:** 01.2.4 — Absolute and Relative Paths.
+**Last lesson studied:** 01.2.5 — File and Directory Management.
 
-**Next lesson:** 01.2.5 — File and Directory Management.
+**Next lesson:** 01.2.6 — Standard Input, Output and Error.
 
 **Current mastery:** L2 (Partial).
 
 **Module status:** In Progress.
 
-**Evidence note:** Lesson 01.2.4 guided lab completion is based on self-reported completion. Terminal output verification remains pending.
+**Lesson coverage:** 42.9%.
+
+**Evidence notes:**
+
+- Lesson 01.2.3 has outstanding verification exercises.
+- Lesson 01.2.4 guided lab completion is based on self-reported completion. Terminal output verification remains pending.
+- Lesson 01.2.5 guided labs were verified using terminal output.
+- Independent mastery has not yet been established.
 
 ## 5. Daily Assessment Template
 
@@ -262,6 +401,9 @@ Copy this template for each completed training day.
 | REM-001 | Essential tools | Independent command execution not yet assessed | High | Complete independent practical exercises | Pending |
 | REM-002 | Command structure | Remaining command verification | Medium | Complete outstanding verification commands | Pending |
 | REM-003 | Path navigation | Independent path resolution not yet assessed | High | Complete independent path navigation exercises | Pending |
+| REM-004 | File management | Independent file operations not yet assessed | High | Complete independent file and directory management exercises | Pending |
+| REM-005 | File management | Formal troubleshooting ability not yet assessed | High | Complete file management troubleshooting scenarios | Pending |
+| REM-006 | Practical evidence | Screenshots have been deferred | Medium | Collect and organize practical evidence | Pending |
 
 ## 8. Final Readiness Assessment
 
@@ -270,7 +412,7 @@ Copy this template for each completed training day.
 - [ ] Independent implementation score of at least 90%.
 - [ ] Every critical domain scores at least 80%.
 - [ ] All required configurations persist after reboot.
-- [ ] Mock examination completed within 180 minutes.
+- [ ] Final mock examination completed within 180 minutes.
 - [ ] Critical knowledge gaps resolved.
 
 ## 9. Final Decision
@@ -279,7 +421,13 @@ Copy this template for each completed training day.
 
 **Current training day:** Day 01 — Essential Tools.
 
-**Current learning position:** Lesson 01.2.5 — File and Directory Management.
+**Last lesson studied:** Lesson 01.2.5 — File and Directory Management.
+
+**Next lesson:** Lesson 01.2.6 — Standard Input, Output and Error.
+
+**Current module coverage:** 42.9%.
+
+**Current mastery:** L2 (Partial).
 
 **Overall preparation status:** In Progress.
 
