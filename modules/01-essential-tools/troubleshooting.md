@@ -263,3 +263,347 @@ The planned secondary network interface should be reviewed before multi-server n
 | Sudo authentication failure | Resolved |
 | Installation media utilization | Normal behavior |
 | Secondary network interface | Deferred until networking preparation |
+
+## Lesson 01.2.3 — Command Structure Troubleshooting
+
+### Incident 01 — Missing Option Value
+
+**Category:** Argument validation
+
+#### Failed Command
+
+```bash
+head -n /etc/passwd
+```
+
+#### Observed Error
+
+```text
+head: invalid number of lines: '/etc/passwd'
+```
+
+#### Root Cause
+
+The -n option requires a numeric value. The filename was incorrectly interpreted as that value.
+
+#### Resolution
+
+```bash
+head -n 5 /etc/passwd
+```
+
+#### Status
+
+Resolved.
+
+### Incident 02 — Unexpected Brace Expansion
+
+**Category:** Shell expansion
+
+#### Command
+
+```bash
+echo file {1,2,3}
+```
+
+#### Observed Result
+
+```text
+file 1 2 3
+```
+
+#### Root Cause
+
+Whitespace separated the prefix from the brace expression.
+
+#### Resolution
+
+```bash
+echo file{1,2,3}
+```
+
+#### Verification
+
+```text
+file1 file2 file3
+```
+
+#### Status
+
+Resolved.
+
+### Incident 03 — Incomplete Quoted Command
+
+**Category:** Shell parsing
+
+#### Failed Command
+
+```bash
+echo "Current directory: $(pwd)
+```
+
+#### Observed Behavior
+
+Bash displayed the secondary prompt and waited for additional input.
+
+#### Root Cause
+
+The closing double quote was missing.
+
+#### Resolution
+
+Cancel the incomplete input using Ctrl+C and execute the corrected command.
+
+```bash
+echo "Current directory: $(pwd)"
+```
+
+#### Status
+
+Resolved.
+
+### Incident 04 — Incorrect Filename
+
+**Category:** Filesystem path resolution
+
+#### Failed Command
+
+```bash
+ls "monthly report.txt"
+```
+
+#### Observed Error
+
+```text
+ls: cannot access 'monthly report.txt': No such file or directory
+```
+
+#### Root Cause
+
+The actual filename was `montly report.txt`.
+
+The command used correct quoting but incorrect spelling.
+
+#### Successful Workaround
+
+```bash
+ls montly\ report.txt
+```
+
+#### Recommended Permanent Correction
+
+```bash
+mv -i "montly report.txt" "monthly report.txt"
+```
+
+#### Status
+
+Root cause identified and file successfully accessed. Rename verification pending.
+
+### Incident 05 — Incorrect Command Spelling
+
+**Category:** Command resolution
+
+#### Failed Command
+
+```bash
+hlep printf
+```
+
+#### Observed Error
+
+```text
+bash: hlep: command not found...
+```
+
+#### Root Cause
+
+The Bash built-in help command was misspelled.
+
+#### Resolution
+
+```bash
+help printf
+```
+
+#### Status
+
+Correction identified; execution verification pending.
+
+### Lessons Learned
+
+- Verify required option values.
+- Understand how whitespace affects shell parsing.
+- Recognize incomplete command prompts.
+- Verify actual filenames before investigating permissions.
+- Use local documentation to confirm command syntax.
+- Distinguish shell parsing errors from executable argument errors.
+
+## Lesson 01.2.4 — Path Troubleshooting
+
+The following scenarios represent intentional troubleshooting exercises.
+
+### Scenario 01 — Missing Directory
+
+```bash
+cd /nonexistent-directory
+```
+
+**Expected error:** No such file or directory.
+
+**Diagnosis:** Verify that the target directory exists and that its path is correct.
+
+### Scenario 02 — Navigating into a Regular File
+
+```bash
+cd /etc/passwd
+```
+
+**Expected error:** Not a directory.
+
+**Diagnosis:**
+
+```bash
+ls -ld /etc/passwd
+file /etc/passwd
+```
+
+The cd command requires a directory rather than a regular file.
+
+### Scenario 03 — Incorrect Working Directory
+
+```bash
+cd /var
+cat hostname
+```
+
+**Root cause:** The relative path is resolved from `/var`.
+
+**Resolution:**
+
+```bash
+cat /etc/hostname
+```
+
+### Scenario 04 — Quoted Tilde
+
+```bash
+ls "~/rhcsa-labs"
+```
+
+**Root cause:** Quoting prevents tilde expansion.
+
+**Resolution:**
+
+```bash
+ls ~/rhcsa-labs
+ls "$HOME/rhcsa-labs"
+```
+
+### Scenario 05 — Incorrect Filename
+
+```bash
+ls note.txt
+```
+
+**Diagnosis:**
+
+```bash
+pwd
+ls -l
+```
+
+**Resolution:**
+
+```bash
+ls notes.txt
+```
+
+### Troubleshooting Workflow
+
+1. Verify the current working directory.
+2. Verify whether the path is absolute or relative.
+3. Inspect the target and its parent directory.
+4. Check spelling and capitalization.
+5. Verify shell expansion and quoting.
+6. Inspect permissions when necessary.
+7. Correct the path and verify the result.
+
+## Lesson 01.2.5 — File and Directory Management Troubleshooting
+
+### Incident 01 — Unexpected Terminal Paste Sequence
+
+**Symptom:**
+
+```text
+^[[200~cd ~/rhcsa-labs/file-management
+bash: cd: command not found...
+```
+
+**Likely root cause:** A bracketed-paste control sequence was incorrectly included in the terminal input.
+
+**Resolution:** Interrupt the malformed command using Ctrl+C and manually execute the intended command.
+
+```bash
+cd ~/rhcsa-labs/file-management
+pwd
+```
+
+**Status:** Resolved.
+
+### Incident 02 — Removing a Nonempty Directory
+
+**Command:**
+
+```bash
+rmdir temp/remove-demo
+```
+
+**Error:**
+
+```text
+Directory not empty
+```
+
+**Root cause:** The rmdir command only removes empty directories.
+
+**Corrective action:**
+
+```bash
+ls -R temp/remove-demo
+rm -riv temp/remove-demo
+```
+
+This was an intentional troubleshooting exercise.
+
+### Incident 03 — Incomplete Interactive Recursive Removal
+
+**Symptom:** The target directory remained after executing recursive interactive removal.
+
+**Diagnosis:**
+
+```bash
+ls -l temp
+find temp/remove-demo
+```
+
+**Root cause:** Not all interactive removal prompts were confirmed.
+
+**Corrective action:**
+
+```bash
+rm -riv temp/remove-demo
+test ! -e temp/remove-demo && echo "Removal verified"
+```
+
+**Status:** Pending final verification.
+
+### File Management Troubleshooting Principles
+
+- Verify the current working directory.
+- Inspect source and destination paths.
+- Confirm whether the resource is a file or directory.
+- Check required command options.
+- Verify overwrite and deletion prompts.
+- Inspect file permissions and metadata.
+- Verify the final filesystem state after each operation.

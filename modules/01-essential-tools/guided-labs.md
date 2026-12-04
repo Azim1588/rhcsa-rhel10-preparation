@@ -1,4 +1,4 @@
-## Lesson 01.2.1 — Kernel, Shell, Terminal and Command Execution
+﻿## Lesson 01.2.1 — Kernel, Shell, Terminal and Command Execution
 
 **Environment:** Server A — RHEL 10.3
 
@@ -563,3 +563,1207 @@ Screenshots will be added later.
 ### Mastery Status
 
 L2 — Guided implementation completed.
+
+## Lesson 01.2.3 — Command Structure and Execution
+
+**Environment:** Server A — RHEL 10.3
+
+**Practice directory:** `~/rhcsa-labs/command-structure`
+
+### Lab A — Command Structure and Options
+
+```bash
+ls /etc
+ls -l /etc
+ls -lh /etc
+ls -lah /etc
+ls -ld /etc /var /home
+
+head -n 5 /etc/passwd
+head --lines=5 /etc/passwd
+```
+
+#### Observed Results
+
+Different options changed the listing format, displayed hidden entries, and presented human-readable file sizes.
+
+Both corrected head commands displayed the same five lines.
+
+#### Conclusion
+
+Command options control program behavior, and some options require additional values.
+
+### Lab B — Quoting and Escaping
+
+```bash
+echo $HOME
+echo "$HOME"
+echo 'HOME'
+echo \$HOME
+
+PROJECT="Expense Tracker API"
+
+printf '<%s>\n' $PROJECT
+printf '<%s>\n' "PROJECT"
+printf '<%s>\n' "$PROJECT"
+```
+
+#### Observed Results
+
+Unquoted variable expansion:
+
+```text
+<Expense>
+<Tracker>
+<API>
+```
+
+Literal string:
+
+```text
+<PROJECT>
+```
+
+Quoted variable expansion:
+
+```text
+<Expense Tracker API>
+```
+
+#### Conclusion
+
+Quoting determines how Bash expands values and constructs command arguments.
+
+### Lab C — Shell Expansion
+
+```bash
+echo ~
+echo "$USER"
+echo /etc/host*
+echo /etc/*.conf
+echo server{1..5}
+echo file{1,2,3}
+echo "Current user: $(whoami)"
+echo "Current directory: $(pwd)"
+echo $((25 + 15))
+```
+
+#### Observed Results
+
+```text
+/home/lab-servera
+lab-servera
+server1 server2 server3 server4 server5
+file1 file2 file3
+Current user: lab-servera
+Current directory: /home/lab-servera
+40
+```
+
+Pathname expansion successfully matched existing configuration files.
+
+#### Conclusion
+
+Different shell expansion mechanisms transform expressions before command execution.
+
+### Lab D — Command Execution Operators
+
+```bash
+whoami; hostname; pwd
+
+ls /etc > /dev/null && echo "Success"
+
+ls /nonexistent-directory && echo "Success"
+
+ls /nonexistent-directory || echo "Operation failed"
+
+ls /nonexistent-directory; echo "Execution continues"
+```
+
+#### Observed Results
+
+| Operator | Result |
+|---|---|
+| `;` | Continued execution regardless of failure |
+| `&&` | Executed the next command on success |
+| `\|\|` | Executed the next command on failure |
+
+#### Conclusion
+
+Conditional command execution is controlled by exit statuses.
+
+### Lab E — Practical Filename Handling
+
+```bash
+mkdir -p ~/rhcsa-labs/command-structure
+cd ~/rhcsa-labs/command-structure
+
+touch report.txt
+touch "montly report.txt"
+touch file{1..5}.txt
+
+ls -l
+ls montly\ report.txt
+
+ls file*.txt
+ls file?.txt
+ls file[1-3].txt
+```
+
+#### Observed Results
+
+Five numbered files were successfully created.
+
+The filename containing a space was successfully accessed using an escaped space and the correct spelling.
+
+The range pattern returned:
+
+```text
+file1.txt file2.txt file3.txt
+```
+
+#### Conclusion
+
+Filename spelling, quoting, and pathname expansion must be handled correctly.
+
+### Lab F — Filenames Beginning with a Hyphen
+
+```bash
+touch -- -report.txt
+ls -- -report.txt
+ls ./-report.txt
+```
+
+#### Observed Results
+
+Both methods successfully accessed the filename.
+
+#### Conclusion
+
+The option terminator and explicit relative paths prevent filenames from being incorrectly interpreted as options.
+
+### Lab G — Local Documentation
+
+```bash
+ls --help
+man ls
+help cd
+```
+
+#### Observed Results
+
+Command help and Bash built-in documentation were successfully accessed.
+
+The attempted `help printf` command contained a spelling error and requires a corrected execution.
+
+### Completion Checklist
+
+- [x] Understand command options and arguments.
+- [x] Practice quoting and escaping.
+- [x] Practice shell expansion.
+- [x] Verify conditional command execution.
+- [x] Create and access filenames containing spaces.
+- [x] Handle filenames beginning with a hyphen.
+- [x] Access command documentation.
+- [ ] Complete remaining verification commands.
+- [ ] Complete independent assessment.
+- [ ] Add screenshots.
+
+### Mastery Status
+
+L2 — Guided implementation demonstrated.
+
+Remaining verification exercises and independent assessment are pending.
+
+## Lesson 01.2.4 — Absolute and Relative Paths
+
+**Environment:** Server A — RHEL 10.3
+
+**Practice directory:** `~/rhcsa-labs/path-navigation`
+
+### Lab A — Working Directory Navigation
+
+```bash
+cd ~
+pwd
+echo "$PWD"
+
+cd /etc
+cd /var/log
+cd -
+
+pwd
+echo "$OLDPWD"
+```
+
+**Objective:** Navigate between directories and inspect working directory variables.
+
+### Lab B — Absolute and Relative Paths
+
+```bash
+cd /etc
+cat hostname
+cat ./hostname
+cat /etc/hostname
+
+cd /var
+cat hostname
+cat /etc/hostname
+```
+
+**Expected result:** Absolute paths remain valid regardless of the working directory, while relative paths depend on the current location.
+
+### Lab C — Practice Directory Hierarchy
+
+```bash
+mkdir -p ~/rhcsa-labs/path-navigation/{documents,backups,scripts}
+
+touch ~/rhcsa-labs/path-navigation/documents/notes.txt
+touch ~/rhcsa-labs/path-navigation/backups/backup.txt
+touch ~/rhcsa-labs/path-navigation/scripts/check.sh
+
+ls -R ~/rhcsa-labs/path-navigation
+```
+
+### Lab D — Relative Path Navigation
+
+```bash
+cd ~/rhcsa-labs/path-navigation/documents
+
+ls .
+ls ..
+ls ../backups
+ls ../scripts
+
+cd ../backups
+pwd
+
+cd ../scripts
+pwd
+
+cd ..
+ls ../command-structure
+```
+
+### Lab E — Path Resolution Utilities
+
+```bash
+cd ~/rhcsa-labs/path-navigation/documents
+
+realpath .
+realpath ..
+realpath ../backups/backup.txt
+
+basename /etc/ssh/sshd_config
+dirname /etc/ssh/sshd_config
+```
+
+### Lab F — Logical and Physical Paths
+
+```bash
+cd /bin
+
+pwd
+pwd -L
+pwd -P
+
+realpath .
+realpath /bin/bash
+readlink -f /bin/bash
+```
+
+**Expected result:** Logical navigation preserves `/bin`, while physical path resolution identifies `/usr/bin`.
+
+### Lab G — Path Troubleshooting
+
+```bash
+cd /nonexistent-directory
+cd /etc/passwd
+
+cd /var
+cat hostname
+cat /etc/hostname
+
+ls "~/rhcsa-labs"
+ls "$HOME/rhcsa-labs"
+
+cd ~/rhcsa-labs/path-navigation/documents
+ls note.txt
+ls notes.txt
+
+cd ~
+```
+
+### Completion Checklist
+
+- [x] Practice working directory navigation.
+- [x] Practice absolute and relative paths.
+- [x] Create a practice directory hierarchy.
+- [x] Navigate using parent directory references.
+- [x] Practice path inspection utilities.
+- [x] Explore logical and physical paths.
+- [x] Practice path troubleshooting.
+- [ ] Complete independent assessment.
+- [ ] Add screenshots.
+
+### Mastery Status
+
+L2 — Guided implementation reported complete.
+
+Terminal output verification and independent assessment remain pending.
+
+## Lesson 01.2.5 — File and Directory Management
+
+**Environment:** Server A — RHEL 10.3
+
+**Practice directory:** `~/rhcsa-labs/file-management`
+
+**Date:** December 3, 2026
+
+**Status:** Guided practical implementation completed.
+
+### Learning Objectives
+
+- Create files and directory hierarchies.
+- Copy, move and rename filesystem resources.
+- Understand file metadata and inode behavior.
+- Safely remove files and directories.
+- Protect existing files against accidental overwrites.
+- Identify filesystem object types.
+- Search for files using different conditions.
+- Compare file contents and configuration changes.
+- Verify the results of filesystem operations.
+
+### Lab A — Practice Environment Preparation
+
+#### Objective
+
+Create an isolated environment for practicing file and directory management without modifying system configuration files.
+
+#### Implementation
+
+```bash
+mkdir -p ~/rhcsa-labs/file-management/{documents,backups,config,logs,temp}
+
+cd ~/rhcsa-labs/file-management
+
+pwd
+ls -R
+tree
+```
+
+#### Observed Results
+
+```text
+/home/lab-servera/rhcsa-labs/file-management
+```
+
+Initial directory structure:
+
+```text
+.
+├── backups
+├── config
+├── documents
+├── logs
+└── temp
+
+6 directories, 0 files
+```
+
+#### Conclusion
+
+The mkdir command combined with brace expansion and the -p option provides an efficient method for creating directory hierarchies.
+
+**Status:** Passed.
+
+### Lab B — File Creation and Metadata
+
+#### Objective
+
+Create regular files, inspect metadata, and understand how touch affects existing files.
+
+#### Implementation
+
+```bash
+touch documents/report.txt
+touch documents/notes.txt
+touch logs/app{1..3}.log
+touch config/settings.conf
+
+ls -l documents
+ls -l logs
+
+stat documents/report.txt
+file documents/report.txt
+```
+
+Add content to the report:
+
+```bash
+printf 'RHCSA Training Report\n' > documents/report.txt
+
+cat documents/report.txt
+stat documents/report.txt
+```
+
+Update file timestamps:
+
+```bash
+touch documents/report.txt
+
+cat documents/report.txt
+stat documents/report.txt
+```
+
+#### Observed Results
+
+| Property | Initial File | After Writing | After touch |
+|---|---|---|---|
+| File size | 0 bytes | 22 bytes | 22 bytes |
+| Allocated blocks | 0 | 8 | 8 |
+| Inode | 9737470 | 9737470 | 9737470 |
+| Permissions | 0644 | 0644 | 0644 |
+| Modification time | 19:55:29 | 19:58:23 | 19:59:25 |
+| Birth time | 19:55:29 | 19:55:29 | 19:55:29 |
+
+File contents:
+
+```text
+RHCSA Training Report
+```
+
+The file contents remained unchanged after executing touch.
+
+#### Storage Allocation Observation
+
+The stat command reported:
+
+```text
+Size: 22
+Blocks: 8
+IO Block: 4096
+```
+
+The file contained 22 bytes of data while occupying 4096 bytes of allocated storage.
+
+The allocated block count is expressed in 512-byte units.
+
+#### Conclusion
+
+The touch command creates missing files or updates timestamps without removing existing file contents.
+
+File size, allocated storage, timestamps and inode information describe different properties of a filesystem object.
+
+**Status:** Passed.
+
+### Lab C — Copying Files and Directories
+
+#### Objective
+
+Understand file copying, recursive copying, archive copying and inode behavior.
+
+#### Implementation
+
+Copy an individual file:
+
+```bash
+cp -v documents/report.txt backups/report-copy.txt
+```
+
+Copy multiple files:
+
+```bash
+cp -v documents/*.txt backups/
+```
+
+Copy a directory recursively:
+
+```bash
+cp -rv config backups/config-copy
+```
+
+Create an archive-style copy:
+
+```bash
+cp -av documents backups/documents-archive
+```
+
+Inspect the results:
+
+```bash
+ls -R backups
+
+ls -li documents/report.txt backups/report-copy.txt
+```
+
+#### Observed Results
+
+| Resource | Inode |
+|---|---|
+| documents/report.txt | 9737470 |
+| backups/report-copy.txt | 18338211 |
+
+The original file and its copy had different inode numbers.
+
+#### Archive Metadata Preservation
+
+| Resource | Modification Time |
+|---|---|
+| Original report | 19:59 |
+| Regular copy | 20:00 |
+| Archive copy | 19:59 |
+
+The archive copy preserved the original modification time.
+
+#### Additional Experiment — Existing Destination Directory
+
+The archive copy command was executed again:
+
+```bash
+cp -av documents backups/documents-archive
+```
+
+Observed result:
+
+```text
+'documents' -> 'backups/documents-archive/documents'
+'documents/report.txt' -> 'backups/documents-archive/documents/report.txt'
+'documents/notes.txt' -> 'backups/documents-archive/documents/notes.txt'
+'documents/final.txt' -> 'backups/documents-archive/documents/final.txt'
+```
+
+Because the destination directory already existed, cp created a nested copy of the source directory.
+
+| Destination Condition | Behavior |
+|---|---|
+| Destination does not exist | Creates the destination as a copy of the source |
+| Destination already exists | Copies the source directory inside the destination |
+
+To copy only the contents of a source directory into an existing destination, including hidden files, use:
+
+```bash
+cp -av documents/. backups/documents-archive/
+```
+
+This alternative command is documented for future practice.
+
+#### Conclusion
+
+An ordinary copy to a new destination creates a separate filesystem object with its own inode.
+
+Archive copying preserves metadata where supported and permitted.
+
+Understanding destination directory behavior is important when developing repeatable backup scripts and deployment automation.
+
+**Status:** Passed.
+
+### Lab D — Moving and Renaming Resources
+
+#### Objective
+
+Rename and relocate filesystem resources while observing inode behavior.
+
+#### Implementation
+
+```bash
+touch temp/draft.txt
+
+mv -v temp/draft.txt temp/final.txt
+
+ls -li temp/final.txt
+
+mv -v temp/final.txt documents/
+
+ls -li documents/final.txt
+```
+
+Rename a directory:
+
+```bash
+mkdir temp/old-directory
+
+mv -v temp/old-directory temp/new-directory
+
+ls -l temp
+```
+
+#### Observed Results
+
+| File Location | Inode |
+|---|---|
+| temp/final.txt | 9737600 |
+| documents/final.txt | 9737600 |
+
+The inode remained unchanged after moving the file.
+
+The directory was also successfully renamed:
+
+```text
+renamed 'temp/old-directory' -> 'temp/new-directory'
+```
+
+#### Conclusion
+
+Moving a file within the same filesystem normally changes its directory entry without creating a new inode.
+
+Moving across different filesystems generally requires copying the resource and removing the original after a successful copy.
+
+**Status:** Passed.
+
+### Lab E — Interactive Overwrite Protection
+
+#### Objective
+
+Understand how interactive confirmation protects existing files against accidental overwrites.
+
+#### Implementation
+
+```bash
+printf 'Original content\n' > temp/source.txt
+
+printf 'Destination content\n' > temp/destination.txt
+
+cat temp/source.txt
+cat temp/destination.txt
+```
+
+Attempt an interactive copy:
+
+```bash
+cp -iv temp/source.txt temp/destination.txt
+```
+
+Answer n and inspect the destination:
+
+```bash
+cat temp/destination.txt
+```
+
+Repeat the copy:
+
+```bash
+cp -iv temp/source.txt temp/destination.txt
+```
+
+Answer y and inspect the destination:
+
+```bash
+cat temp/destination.txt
+```
+
+#### Observed Results
+
+| Confirmation | Destination Contents |
+|---|---|
+| Before copying | Destination content |
+| n | Destination content |
+| y | Original content |
+
+Both confirmation responses were successfully tested.
+
+#### Conclusion
+
+The -i option provides interactive overwrite protection.
+
+Administrators should inspect source and destination paths before replacing important configuration files or application data.
+
+**Status:** Passed.
+
+### Lab F — Safe Resource Removal
+
+#### Objective
+
+Safely remove regular files, empty directories and nested directory hierarchies.
+
+#### Implementation
+
+Create disposable resources:
+
+```bash
+touch temp/delete-me.txt
+
+mkdir temp/empty-directory
+
+mkdir -p temp/remove-demo/nested
+
+touch temp/remove-demo/nested/example.txt
+```
+
+Remove a regular file:
+
+```bash
+rm -iv temp/delete-me.txt
+```
+
+Remove an empty directory:
+
+```bash
+rmdir -v temp/empty-directory
+```
+
+Attempt to remove a nonempty directory:
+
+```bash
+rmdir temp/remove-demo
+```
+
+#### Observed Error
+
+```text
+rmdir: failed to remove 'temp/remove-demo': Directory not empty
+```
+
+The error occurred because rmdir only removes empty directories.
+
+Inspect the directory:
+
+```bash
+ls -R temp/remove-demo
+```
+
+Attempt recursive removal:
+
+```bash
+rm -riv temp/remove-demo
+```
+
+#### Initial Implementation Result
+
+The initial recursive removal was incomplete because not all interactive prompts were confirmed.
+
+The directory and its nested file remained present.
+
+#### Corrective Action and Final Verification
+
+```bash
+cd ~/rhcsa-labs/file-management
+
+ls -R temp/remove-demo
+
+rm -riv temp/remove-demo
+```
+
+Observed output:
+
+```text
+rm: descend into directory 'temp/remove-demo'? y
+rm: descend into directory 'temp/remove-demo/nested'? y
+rm: remove regular empty file 'temp/remove-demo/nested/example.txt'? y
+removed 'temp/remove-demo/nested/example.txt'
+rm: remove directory 'temp/remove-demo/nested'? y
+removed directory 'temp/remove-demo/nested'
+rm: remove directory 'temp/remove-demo'? y
+removed directory 'temp/remove-demo'
+```
+
+Verify the final state:
+
+```bash
+ls -l temp
+
+test ! -e temp/remove-demo && echo "Removal verified"
+```
+
+Observed result:
+
+```text
+Removal verified
+```
+
+#### Conclusion
+
+The rmdir command removes only empty directories.
+
+The rm command supports recursive removal when the -r option is provided.
+
+Interactive removal requires confirmation of the applicable prompts.
+
+Successful deletion should always be verified by inspecting the resulting filesystem state.
+
+**Status:** Passed after corrective action.
+
+### Lab G — File Types and Metadata
+
+#### Objective
+
+Identify filesystem object types and understand the relationship between permissions and file timestamps.
+
+#### Implementation
+
+```bash
+file documents/report.txt
+file documents/notes.txt
+file config
+file /usr/bin/bash
+file /dev/null
+```
+
+Inspect metadata:
+
+```bash
+stat documents/report.txt
+stat config
+
+ls -lih documents
+```
+
+Create a metadata experiment:
+
+```bash
+touch temp/metadata-demo.txt
+
+stat temp/metadata-demo.txt
+
+sleep 2
+
+chmod 600 temp/metadata-demo.txt
+
+stat temp/metadata-demo.txt
+```
+
+#### Observed File Types
+
+| Resource | File Type |
+|---|---|
+| documents/report.txt | ASCII text |
+| documents/notes.txt | Empty file |
+| config | Directory |
+| /usr/bin/bash | ELF 64-bit executable |
+| /dev/null | Character special device |
+
+#### Observed Metadata Changes
+
+| Property | Before chmod | After chmod |
+|---|---|---|
+| Permissions | 0644 | 0600 |
+| Inode | 9737603 | 9737603 |
+| File size | 0 bytes | 0 bytes |
+| Access time | 20:13:58 | 20:13:58 |
+| Modification time | 20:13:58 | 20:13:58 |
+| Change time | 20:13:58 | 20:14:51 |
+| Birth time | 20:13:58 | 20:13:58 |
+
+#### Conclusion
+
+Changing file permissions modifies inode metadata without modifying the file contents.
+
+Consequently, ctime changed while mtime remained unchanged.
+
+The file command identifies filesystem objects without relying exclusively on filename extensions.
+
+**Status:** Passed.
+
+### Lab H — Filesystem Searching
+
+#### Objective
+
+Locate filesystem resources using filename patterns, object types, size, modification time and search depth.
+
+#### Implementation
+
+Search for text files:
+
+```bash
+find . -name "*.txt"
+```
+
+Search for log files:
+
+```bash
+find . -type f -name "*.log"
+```
+
+Search for directories:
+
+```bash
+find . -type d
+```
+
+Search for empty regular files:
+
+```bash
+find . -type f -size 0
+```
+
+Search for recently modified files:
+
+```bash
+find . -type f -mmin -60
+```
+
+Limit search depth:
+
+```bash
+find . -maxdepth 1 -type d
+```
+
+Execute a command separately for each matching resource:
+
+```bash
+find . -type f -name "*.txt" -exec ls -lh {} \;
+```
+
+Execute grouped commands:
+
+```bash
+find . -type f -name "*.txt" -exec ls -lh {} +
+```
+
+#### Observed Results
+
+| Search Condition | Result |
+|---|---|
+| Filename pattern | Matching text files identified |
+| Regular file and log pattern | Three log files identified |
+| Directory type | Directory hierarchy identified |
+| Empty regular files | Zero-byte files identified |
+| Modification time | Recently modified files identified |
+| Maximum depth | Search restricted to immediate directory level |
+| Individual command execution | File information displayed for matching resources |
+| Grouped command execution | Matching file paths processed successfully |
+
+#### Individual Versus Grouped Execution
+
+```bash
+find . -type f -name "*.txt" -exec ls -lh {} \;
+```
+
+Executes the specified command separately for each matching path.
+
+```bash
+find . -type f -name "*.txt" -exec ls -lh {} +
+```
+
+Passes multiple matching paths to command invocations when possible.
+
+Grouped execution can reduce process creation overhead.
+
+#### Conclusion
+
+The find command supports flexible filesystem searches and administrative operations based on multiple conditions.
+
+Wildcard expressions should be quoted when they are intended to be interpreted by find rather than expanded by Bash.
+
+**Status:** Passed.
+
+### Lab I — File Comparison
+
+#### Objective
+
+Compare identical and modified configuration files and interpret comparison exit statuses.
+
+#### Implementation
+
+Create a configuration file:
+
+```bash
+printf 'PORT=8080\nENV=development\n' > config/original.conf
+```
+
+Create a copy:
+
+```bash
+cp config/original.conf config/modified.conf
+```
+
+Compare identical files:
+
+```bash
+diff config/original.conf config/modified.conf
+
+echo $?
+```
+
+Modify the second file:
+
+```bash
+printf 'PORT=9090\nENV=production\n' > config/modified.conf
+```
+
+Display differences:
+
+```bash
+diff -u config/original.conf config/modified.conf
+
+echo $?
+```
+
+Perform byte-level comparison:
+
+```bash
+cmp config/original.conf config/modified.conf
+```
+
+#### Observed Results
+
+| Comparison | Result |
+|---|---|
+| Identical files | Exit status 0 |
+| Different files | Exit status 1 |
+| Byte-level comparison | Difference at byte 6, line 1 |
+
+Unified diff output:
+
+```diff
+-PORT=8080
+-ENV=development
++PORT=9090
++ENV=production
+```
+
+Byte-level comparison output:
+
+```text
+config/original.conf config/modified.conf differ: byte 6, line 1
+```
+
+#### Conclusion
+
+The diff command identifies textual differences between files.
+
+The cmp command compares files byte by byte.
+
+Both commands are useful for configuration management, backup verification and deployment troubleshooting.
+
+**Status:** Passed.
+
+### Final Directory Structure
+
+The final practice environment was inspected using:
+
+```bash
+cd ~/rhcsa-labs/file-management
+
+tree
+```
+
+Observed result:
+
+```text
+.
+├── backups
+│   ├── config-copy
+│   │   └── settings.conf
+│   ├── documents-archive
+│   │   ├── documents
+│   │   │   ├── final.txt
+│   │   │   ├── notes.txt
+│   │   │   └── report.txt
+│   │   ├── notes.txt
+│   │   └── report.txt
+│   ├── notes.txt
+│   ├── report-copy.txt
+│   └── report.txt
+├── config
+│   ├── modified.conf
+│   ├── original.conf
+│   └── settings.conf
+├── documents
+│   ├── final.txt
+│   ├── notes.txt
+│   └── report.txt
+├── logs
+│   ├── app1.log
+│   ├── app2.log
+│   └── app3.log
+└── temp
+    ├── destination.txt
+    ├── metadata-demo.txt
+    ├── new-directory
+    └── source.txt
+
+10 directories, 21 files
+```
+
+The nested documents directory was retained as evidence of copying into an existing destination directory.
+
+The disposable remove-demo directory was successfully removed.
+
+### Practical Evidence
+
+Screenshots will be collected later and stored in the module images directory.
+
+| Evidence | Filename |
+|---|---|
+| Practice directory hierarchy | images/17-file-management-structure.png |
+| File size and metadata inspection | images/18-file-metadata.png |
+| Separate inodes after copying | images/19-copy-inode-comparison.png |
+| Preserved inode after moving | images/20-move-inode-verification.png |
+| Interactive overwrite protection | images/21-interactive-overwrite.png |
+| Verified recursive removal | images/22-safe-file-removal.png |
+| Filesystem searching | images/23-filesystem-search.png |
+| Configuration file comparison | images/24-file-comparison.png |
+
+### Guided Lab Results
+
+| Lab | Topic | Result |
+|---|---|---|
+| A | Practice environment preparation | Passed |
+| B | File creation and metadata | Passed |
+| C | Copying files and directories | Passed |
+| D | Moving and renaming resources | Passed |
+| E | Interactive overwrite protection | Passed |
+| F | Safe resource removal | Passed after correction |
+| G | File types and metadata | Passed |
+| H | Filesystem searching | Passed |
+| I | File comparison | Passed |
+
+**Total guided labs:** 9
+
+**Passed:** 9
+
+**Failed:** 0
+
+**Guided lab completion:** 100%
+
+### Completion Checklist
+
+- [x] Create an isolated practice directory hierarchy.
+- [x] Create individual and multiple files.
+- [x] Inspect file metadata.
+- [x] Verify touch behavior.
+- [x] Copy individual and multiple files.
+- [x] Perform recursive directory copying.
+- [x] Perform archive-style copying.
+- [x] Verify inode differences after copying.
+- [x] Move and rename files and directories.
+- [x] Verify inode preservation after moving.
+- [x] Practice interactive overwrite protection.
+- [x] Remove regular files safely.
+- [x] Remove empty directories.
+- [x] Diagnose nonempty directory removal errors.
+- [x] Complete recursive removal verification.
+- [x] Identify filesystem object types.
+- [x] Inspect file timestamps.
+- [x] Verify metadata changes after permission modification.
+- [x] Search for files using different conditions.
+- [x] Execute individual commands using find.
+- [x] Execute grouped commands using find.
+- [x] Compare identical and modified files.
+- [x] Interpret file comparison exit statuses.
+- [x] Inspect the final directory hierarchy.
+- [ ] Complete independent practical assessment.
+- [ ] Complete formal troubleshooting assessment.
+- [ ] Complete conceptual knowledge assessment.
+- [ ] Add practical screenshots.
+
+### Mastery Status
+
+**Current mastery:** L2 — Guided implementation.
+
+**Guided practical implementation:** Complete.
+
+**Guided lab result:** 9 of 9 passed.
+
+**Outstanding guided lab corrections:** None.
+
+**Independent implementation:** Pending.
+
+**Formal troubleshooting assessment:** Pending.
+
+**Conceptual assessment:** Pending.
+
+**Screenshot evidence:** Deferred.
+
+The guided implementation results demonstrate foundational file and directory management capabilities. Independent implementation and troubleshooting mastery will be evaluated during the Day 01 assessment.
