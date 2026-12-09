@@ -2176,3 +2176,380 @@ These concepts also provide a foundation for later lessons involving:
 **Conceptual knowledge assessment:** Pending.
 
 Further independent implementation and troubleshooting exercises are required to achieve L3 and L4 mastery.
+
+
+## Lesson 01.2.6 — Standard Input, Output and Error
+
+### 1. Overview
+
+Linux processes use standardized input and output streams to receive information, produce results, and communicate diagnostic messages.
+
+These streams allow programs to interact with terminals, files, devices, and other processes through a consistent interface.
+
+Understanding standard streams establishes the foundation for shell redirection, pipelines, automation, and application logging.
+
+### 2. Standard Streams
+
+| Stream | Abbreviation | File Descriptor | Purpose |
+|---|---|---:|---|
+| Standard input | stdin | 0 | Receive input |
+| Standard output | stdout | 1 | Produce normal results |
+| Standard error | stderr | 2 | Produce diagnostic messages |
+
+In an interactive shell, all three streams are normally connected to the terminal.
+
+```text
+Input --> stdin --> Process --> stdout --> Results
+                       |
+                       +-----> stderr --> Diagnostics
+```
+
+The streams are independent even when connected to the same terminal.
+
+### 3. Standard Input
+
+Standard input is the default channel through which a process receives data.
+
+Possible input sources include:
+
+- Terminal keyboard input.
+- Regular files.
+- Other processes through pipes.
+- Devices.
+
+Example:
+
+```bash
+cat
+```
+
+Without a filename argument, `cat` reads from standard input and writes the received data to standard output.
+
+Pressing `Ctrl+D` on an empty input line indicates end-of-file in a conventional interactive terminal session.
+
+Pressing `Ctrl+C` interrupts the running command.
+
+### 4. Interactive Input Using Bash
+
+The Bash `read` builtin reads input and stores it in a shell variable.
+
+```bash
+read -r -p "Enter your name: " STUDENT
+printf 'Student: %s\n' "$STUDENT"
+```
+
+| Component | Purpose |
+|---|---|
+| `read` | Reads a line of input |
+| `-r` | Prevents special interpretation of backslashes |
+| `-p` | Displays an interactive prompt |
+| `STUDENT` | Variable receiving the input |
+| `$STUDENT` | Expands the stored value |
+
+While `read` is waiting for input, entered text is treated as data rather than a shell command.
+
+### 5. Standard Output
+
+Standard output is used to communicate normal program results.
+
+Examples:
+
+```bash
+whoami
+hostname
+pwd
+echo "RHCSA Training"
+printf 'Operating system: RHEL 10\n'
+```
+
+By default, standard output is displayed in the terminal.
+
+It can also be redirected to a file, device, or another process.
+
+### 6. Standard Error
+
+Standard error is a separate stream intended for diagnostic messages, warnings, and errors.
+
+```bash
+ls /nonexistent-directory
+```
+
+A command can generate both normal output and diagnostic messages:
+
+```bash
+ls /etc/hostname /nonexistent-directory
+```
+
+The valid filename is written to stdout, while the diagnostic message is written to stderr.
+
+Separating these streams allows normal results to be processed independently from diagnostic information.
+
+### 7. File Descriptors
+
+A file descriptor is a non-negative integer identifying an open input/output resource within a process.
+
+Resources represented by file descriptors may include:
+
+- Regular files.
+- Terminal devices.
+- Pipes.
+- Network sockets.
+- Character devices.
+
+File descriptors are local to each process.
+
+Descriptor 3 in one process does not necessarily identify the same resource as descriptor 3 in another process.
+
+```text
+Process
+  |
+  +-- FD 0: stdin
+  +-- FD 1: stdout
+  +-- FD 2: stderr
+  +-- FD 3: Additional open resource
+  |
+Linux Kernel
+  |
+Files, devices, terminals, pipes and sockets
+```
+
+### 8. File Descriptor Inheritance
+
+When Bash launches an external command, the new process normally inherits the shell's open standard file descriptors.
+
+Bash can modify these descriptors before executing a command.
+
+This mechanism allows the shell to redirect input and output without requiring the application to implement its own redirection logic.
+
+### 9. Kernel Input and Output Operations
+
+Programs interact with file descriptors through system calls.
+
+| System Call | Purpose |
+|---|---|
+| `open()` | Open a resource |
+| `openat()` | Open a resource relative to a directory descriptor or path |
+| `read()` | Read data |
+| `write()` | Write data |
+| `close()` | Close a descriptor |
+| `dup2()` | Duplicate a descriptor onto a specified descriptor number |
+
+Conceptual examples:
+
+```c
+read(0, buffer, size);
+write(1, message, length);
+write(2, error_message, length);
+```
+
+These operations demonstrate the relationship between standard streams and kernel-managed input/output resources.
+
+### 10. Inspecting Process File Descriptors
+
+The `/proc` virtual filesystem exposes open file descriptors.
+
+```bash
+echo $$
+tty
+ls -l /proc/$$/fd
+```
+
+During the guided lab, the Bash process had PID 3965.
+
+Observed descriptors:
+
+```text
+0   -> /dev/pts/0
+1   -> /dev/pts/0
+2   -> /dev/pts/0
+255 -> /dev/pts/0
+```
+
+Descriptors 0, 1, and 2 referenced the same pseudo-terminal device.
+
+Descriptor 255 was an additional descriptor used by Bash.
+
+Individual descriptors can be inspected using:
+
+```bash
+readlink /proc/$$/fd/0
+readlink /proc/$$/fd/1
+readlink /proc/$$/fd/2
+```
+
+Process IDs and terminal device numbers may differ between sessions.
+
+### 11. Standard Stream Device Paths
+
+| Path | Purpose |
+|---|---|
+| `/dev/stdin` | Access standard input |
+| `/dev/stdout` | Access standard output |
+| `/dev/stderr` | Access standard error |
+| `/dev/null` | Discard written data and return EOF when read |
+
+On typical Linux systems, the standard stream paths reference descriptors through `/proc/self/fd/`.
+
+The `self` component refers to the process accessing the path.
+
+### 12. Input From Files
+
+Consider:
+
+```bash
+cat input.txt
+cat < input.txt
+```
+
+Both commands can produce identical output.
+
+However, their internal behavior differs.
+
+| Command | Mechanism |
+|---|---|
+| `cat input.txt` | The application opens the named file |
+| `cat < input.txt` | Bash opens the file and connects it to stdin |
+
+Another example:
+
+```bash
+wc -l < input.txt
+```
+
+The command counts newline characters received through standard input.
+
+### 13. Separating Output Streams
+
+Basic redirection allows stdout and stderr to be directed independently.
+
+```bash
+ls /etc/hostname /nonexistent-directory > output.txt 2> errors.txt
+```
+
+| Operator | Purpose |
+|---|---|
+| `>` | Redirect stdout |
+| `2>` | Redirect stderr |
+| `<` | Redirect stdin |
+
+The normal result is stored in `output.txt`, while the diagnostic message is stored in `errors.txt`.
+
+Advanced redirection is covered in Lesson 01.2.7.
+
+### 14. Standard Error and Exit Status
+
+Standard error and exit status are independent mechanisms.
+
+Standard error communicates diagnostic information.
+
+Exit status communicates the completion status of a command.
+
+```bash
+ls /nonexistent-directory
+echo $?
+```
+
+Observed exit status:
+
+```text
+2
+```
+
+A successful command can also write to stderr:
+
+```bash
+echo "Diagnostic message" >&2
+echo $?
+```
+
+Expected exit status:
+
+```text
+0
+```
+
+Writing to stderr does not automatically indicate command failure.
+
+### 15. The `/dev/null` Device
+
+`/dev/null` is a special character device.
+
+Data written to it is discarded.
+
+Reading from it immediately returns end-of-file.
+
+```bash
+ls /etc > /dev/null
+echo $?
+```
+
+Expected exit status: 0.
+
+```bash
+ls /nonexistent-directory 2> /dev/null
+echo $?
+```
+
+Expected exit status: 2.
+
+Suppressing diagnostic output does not resolve the underlying failure.
+
+### 16. File Truncation
+
+Under normal Bash settings, the `>` operator opens an existing regular file and truncates its contents before command execution.
+
+```bash
+ls /nonexistent-directory > output.txt
+```
+
+Even though the command fails, the destination file may already have been truncated.
+
+If the command produces no standard output, the file remains empty.
+
+Append redirection and overwrite protection are covered in the next lesson.
+
+### 17. Real-World Application
+
+Standard streams are important in:
+
+- Bash automation.
+- System administration.
+- Scheduled jobs.
+- Containerized applications.
+- Application logging.
+- Continuous integration pipelines.
+- System monitoring.
+
+For example, a FastAPI application running inside a Docker container can write operational information to stdout and stderr.
+
+Docker can collect these streams through its configured logging mechanism.
+
+```bash
+docker logs expense-api
+```
+
+This allows application logging to be managed by infrastructure rather than requiring the application to manage every log destination.
+
+### 18. Key Takeaways
+
+- Standard input uses file descriptor 0.
+- Standard output uses file descriptor 1.
+- Standard error uses file descriptor 2.
+- Standard streams are independent communication channels.
+- Child processes normally inherit standard file descriptors.
+- Bash can modify stream connections before executing commands.
+- `/proc` provides visibility into process file descriptors.
+- Diagnostic output and exit status are independent.
+- Suppressing output does not prevent command execution.
+- Output redirection can truncate existing files.
+
+### 19. Lesson Status
+
+| Activity | Status |
+|---|---|
+| Conceptual understanding | Complete |
+| Guided implementation | Complete |
+| Final verification | Complete — self-reported |
+| Guided troubleshooting | Complete |
+| Independent implementation | Pending |
+| Mastery level | L2 |

@@ -1767,3 +1767,388 @@ Screenshots will be collected later and stored in the module images directory.
 **Screenshot evidence:** Deferred.
 
 The guided implementation results demonstrate foundational file and directory management capabilities. Independent implementation and troubleshooting mastery will be evaluated during the Day 01 assessment.
+## Lesson 01.2.6 — Standard Input, Output and Error
+
+### Lab Environment
+
+- Operating system: RHEL 10.
+- Host: servera.lab.example.com.
+- User: lab-servera.
+- Shell: Bash.
+- Working directory: `~/rhcsa-labs/standard-streams`.
+- Administrative privileges: Not required.
+
+### Lab A — Inspect Standard File Descriptors
+
+#### Objective
+
+Identify the resources connected to the shell's standard streams.
+
+#### Implementation
+
+```bash
+whoami
+echo $$
+tty
+ls -l /proc/$$/fd
+```
+
+```bash
+readlink /proc/$$/fd/0
+readlink /proc/$$/fd/1
+readlink /proc/$$/fd/2
+```
+
+#### Observed Results
+
+```text
+User: lab-servera
+Bash PID: 3965
+Terminal: /dev/pts/0
+```
+
+```text
+0   -> /dev/pts/0
+1   -> /dev/pts/0
+2   -> /dev/pts/0
+255 -> /dev/pts/0
+```
+
+#### Verification
+
+All three standard descriptors referenced the same pseudo-terminal device.
+
+**Result:** Passed.
+
+### Lab B — Receive Interactive Input
+
+#### Objective
+
+Understand how commands receive information through standard input.
+
+#### Implementation
+
+```bash
+cat
+```
+
+Enter sample text and press `Ctrl+D` on an empty line.
+
+```bash
+read -r -p "Enter your name: " STUDENT
+```
+
+Enter a value when prompted.
+
+After the shell prompt returns:
+
+```bash
+printf 'Student: %s\n' "$STUDENT"
+```
+
+#### Observations
+
+The initial `cat` experiment displayed duplicated and joined text.
+
+This behavior was explained by terminal echo, `cat` output, and pasted multiline input.
+
+During the initial `read` experiment, a shell command was entered while `read` was waiting for input.
+
+The entered command was interpreted as data rather than executed.
+
+#### Correction
+
+Enter the intended variable value when prompted. Execute the verification command only after the shell prompt returns.
+
+**Result:** Passed following self-reported final verification.
+
+### Lab C — Generate Standard Output
+
+#### Objective
+
+Observe commands producing normal output.
+
+#### Implementation
+
+```bash
+echo "RHCSA Essential Tools"
+printf 'Operating system: RHEL 10\n'
+whoami
+hostname
+pwd
+```
+
+```bash
+echo "Writing directly to stdout" > /dev/stdout
+```
+
+#### Observed Results
+
+```text
+RHCSA Essential Tools
+Operating system: RHEL 10
+lab-servera
+servera.lab.example.com
+/home/lab-servera
+Writing directly to stdout
+```
+
+**Result:** Passed.
+
+### Lab D — Generate Standard Error
+
+#### Objective
+
+Distinguish diagnostic output from command completion status.
+
+#### Implementation
+
+```bash
+ls /nonexistent-directory
+echo $?
+```
+
+```bash
+echo "This is a diagnostic message" > /dev/stderr
+```
+
+#### Observed Results
+
+```text
+ls: cannot access '/nonexistent-directory': No such file or directory
+```
+
+Exit status:
+
+```text
+2
+```
+
+#### Additional Verification
+
+```bash
+echo "Diagnostic message" >&2
+echo $?
+```
+
+Expected exit status:
+
+```text
+0
+```
+
+This demonstrates that writing to stderr does not necessarily indicate command failure.
+
+**Result:** Passed.
+
+### Lab E — Separate Standard Output and Standard Error
+
+#### Objective
+
+Redirect normal results and diagnostic messages to separate files.
+
+#### Implementation
+
+```bash
+mkdir -p ~/rhcsa-labs/standard-streams
+cd ~/rhcsa-labs/standard-streams
+```
+
+```bash
+ls /etc/hostname /nonexistent-directory > output.txt 2> errors.txt
+echo $?
+```
+
+```bash
+ls -l
+cat output.txt
+cat errors.txt
+```
+
+#### Observed Results
+
+| File | Size | Contents |
+|---|---:|---|
+| output.txt | 14 bytes | Valid filename |
+| errors.txt | 70 bytes | Diagnostic message |
+
+Standard output:
+
+```text
+/etc/hostname
+```
+
+Standard error:
+
+```text
+ls: cannot access '/nonexistent-directory': No such file or directory
+```
+
+Exit status: 2.
+
+#### Verification
+
+The normal result and diagnostic message were stored independently.
+
+**Result:** Passed.
+
+### Lab F — Receive Input From a File
+
+#### Objective
+
+Connect a regular file to standard input.
+
+#### Implementation
+
+```bash
+printf 'Linux\nBash\nRHCSA\n' > input.txt
+```
+
+```bash
+cat input.txt
+cat < input.txt
+wc -l < input.txt
+```
+
+#### Observed Results
+
+```text
+Linux
+Bash
+RHCSA
+```
+
+Line count:
+
+```text
+3
+```
+
+#### Verification
+
+Both `cat` commands produced identical results through different input mechanisms.
+
+**Result:** Passed.
+
+### Lab G — Discard Unwanted Output
+
+#### Objective
+
+Understand output suppression and command execution status.
+
+#### Implementation
+
+```bash
+ls /etc > /dev/null
+echo $?
+```
+
+```bash
+ls /nonexistent-directory 2> /dev/null
+echo $?
+```
+
+```bash
+cat /dev/null
+echo $?
+```
+
+#### Observed Results
+
+| Command | Visible Output | Exit Status |
+|---|---|---:|
+| `ls /etc > /dev/null` | None | 0 |
+| `ls /nonexistent-directory 2> /dev/null` | None | 2 |
+| `cat /dev/null` | None | 0 |
+
+#### Verification
+
+Suppressing diagnostic output did not change the failed command's exit status.
+
+**Result:** Passed.
+
+### Final Verification
+
+#### Interactive Input
+
+```bash
+read -r -p "Enter your name: " STUDENT
+```
+
+Enter a value, then execute:
+
+```bash
+printf 'Student: %s\n' "$STUDENT"
+```
+
+#### Standard Error Independence
+
+```bash
+echo "Diagnostic message" >&2
+echo $?
+```
+
+#### File Truncation
+
+```bash
+cd ~/rhcsa-labs/standard-streams
+ls -l output.txt errors.txt
+wc -c output.txt
+```
+
+#### Restore Lab E Results
+
+```bash
+ls /etc/hostname /nonexistent-directory > output.txt 2> errors.txt
+echo $?
+cat output.txt
+cat errors.txt
+```
+
+#### Verify Final Lab Structure
+
+```bash
+ls -lh ~/rhcsa-labs/standard-streams
+cd ~
+```
+
+Final verification completion was reported by the learner.
+
+### Expected Lab Directory Structure
+
+```text
+standard-streams/
+├── errors.txt
+├── input.txt
+└── output.txt
+```
+
+### Practical Evidence
+
+| Evidence | Screenshot Filename |
+|---|---|
+| Standard file descriptors | 25-standard-file-descriptors.png |
+| Interactive standard input | 26-standard-input.png |
+| Output and error separation | 27-output-error-separation.png |
+| Input from a file | 28-file-standard-input.png |
+| Output suppression | 29-dev-null-verification.png |
+
+Screenshot collection remains pending.
+
+### Guided Lab Summary
+
+| Lab | Result |
+|---|---|
+| A — File descriptor inspection | Passed |
+| B — Interactive input | Passed after correction |
+| C — Standard output | Passed |
+| D — Standard error | Passed |
+| E — Stream separation | Passed |
+| F — File-based input | Passed |
+| G — Output suppression | Passed |
+
+**Total:** 7 of 7 guided labs complete.
+
+**Mastery:** L2.
+
+Independent implementation and formal assessments remain pending.

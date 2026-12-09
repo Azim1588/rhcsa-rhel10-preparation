@@ -607,3 +607,255 @@ test ! -e temp/remove-demo && echo "Removal verified"
 - Verify overwrite and deletion prompts.
 - Inspect file permissions and metadata.
 - Verify the final filesystem state after each operation.
+## Lesson 01.2.6 — Standard Input, Output and Error
+
+### Scenario 1 — Duplicate Output From cat
+
+#### Symptom
+
+Interactive input appears twice or becomes joined with other lines.
+
+#### Root Cause
+
+The terminal echoes entered characters, while `cat` independently writes received input to stdout.
+
+Multiline pasted input can make the resulting display difficult to interpret.
+
+#### Resolution
+
+```bash
+cat
+```
+
+Enter one line manually, press Enter, and observe the output.
+
+Press `Ctrl+D` on an empty line to terminate the command.
+
+#### Lesson Learned
+
+Terminal echo and application output are separate mechanisms.
+
+### Scenario 2 — Bash read Stores a Command Instead of Executing It
+
+#### Symptom
+
+The variable contains unexpected text after an interactive input operation.
+
+#### Observed Implementation
+
+```bash
+read -p "Enter your name: " STUDENT
+```
+
+A shell command was entered while `read` was waiting for input.
+
+#### Root Cause
+
+Bash was executing the `read` builtin. Entered text was interpreted as input data rather than a new command.
+
+#### Resolution
+
+```bash
+read -r -p "Enter your name: " STUDENT
+```
+
+Enter the intended value.
+
+After the normal shell prompt returns:
+
+```bash
+printf 'Student: %s\n' "$STUDENT"
+```
+
+#### Lesson Learned
+
+Distinguish between the shell command prompt and an application input prompt.
+
+### Scenario 3 — A Command Appears to Be Frozen
+
+#### Symptom
+
+Executing `cat` without arguments does not return immediately.
+
+#### Root Cause
+
+The process is waiting for data through standard input.
+
+#### Resolution
+
+Provide input and press `Ctrl+D` on an empty line, or interrupt the command with `Ctrl+C`.
+
+#### Lesson Learned
+
+A process waiting for input is not necessarily malfunctioning.
+
+### Scenario 4 — Error Messages Appear Despite Output Redirection
+
+#### Symptom
+
+```bash
+ls /nonexistent-directory > output.txt
+```
+
+A diagnostic message still appears in the terminal.
+
+#### Root Cause
+
+Only standard output was redirected. Standard error remained connected to the terminal.
+
+#### Resolution
+
+```bash
+ls /nonexistent-directory > output.txt 2> errors.txt
+```
+
+#### Verification
+
+```bash
+cat errors.txt
+```
+
+#### Lesson Learned
+
+Standard output and standard error must be managed independently.
+
+### Scenario 5 — A Failed Command Produces No Visible Error
+
+#### Symptom
+
+```bash
+ls /nonexistent-directory 2> /dev/null
+```
+
+The command produces no visible output.
+
+#### Root Cause
+
+Standard error was redirected to `/dev/null`.
+
+#### Verification
+
+Immediately inspect the exit status:
+
+```bash
+echo $?
+```
+
+Observed result:
+
+```text
+2
+```
+
+#### Resolution
+
+Remove error suppression when diagnosing the command:
+
+```bash
+ls /nonexistent-directory
+```
+
+#### Lesson Learned
+
+Suppressing a diagnostic message does not resolve a failure.
+
+Automation must evaluate command completion status.
+
+### Scenario 6 — An Existing Output File Becomes Empty
+
+#### Symptom
+
+A previously populated output file becomes empty after another command executes.
+
+#### Implementation
+
+```bash
+ls /nonexistent-directory > output.txt
+```
+
+#### Root Cause
+
+Under normal Bash settings, output redirection truncates the destination file before command execution.
+
+The command generated no standard output.
+
+#### Verification
+
+```bash
+ls -l output.txt
+wc -c output.txt
+```
+
+Expected file size:
+
+```text
+0
+```
+
+#### Resolution
+
+Restore the intended output:
+
+```bash
+ls /etc/hostname /nonexistent-directory > output.txt 2> errors.txt
+```
+
+```bash
+cat output.txt
+cat errors.txt
+```
+
+#### Prevention
+
+- Understand the difference between overwrite and append redirection.
+- Verify destination paths before redirecting output.
+- Avoid redirecting output into important files without understanding the consequences.
+
+#### Lesson Learned
+
+A failed command can still modify or truncate a destination file because the shell configures redirection before executing the command.
+
+### Scenario 7 — Diagnostic Output Is Mistaken for Command Failure
+
+#### Symptom
+
+A diagnostic message appears, leading to the assumption that the command failed.
+
+#### Verification
+
+```bash
+echo "Diagnostic message" >&2
+echo $?
+```
+
+Expected exit status:
+
+```text
+0
+```
+
+#### Root Cause
+
+Standard error and exit status serve different purposes.
+
+#### Lesson Learned
+
+A command can successfully write diagnostic information to stderr.
+
+Use exit status to determine command completion status rather than relying exclusively on the presence of diagnostic messages.
+
+### Troubleshooting Summary
+
+| Issue | Diagnostic Approach |
+|---|---|
+| Duplicate interactive output | Distinguish terminal echo from stdout |
+| Unexpected variable contents | Verify interactive input sequence |
+| Command waiting indefinitely | Determine whether stdin is awaiting data |
+| Unexpected terminal errors | Inspect stderr redirection |
+| Silent command failure | Inspect exit status immediately |
+| Empty output file | Inspect file size and redirection behavior |
+| Diagnostic message with successful execution | Compare stderr with exit status |
+
+Guided troubleshooting is complete.
+
+Independent troubleshooting assessment remains pending.

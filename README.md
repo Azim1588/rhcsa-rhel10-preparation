@@ -102,18 +102,78 @@ The objective is to understand why a technology exists, how it works, and how to
 |---|---|
 | Current training day | Day 01 |
 | Active module | Module 01 — Essential Tools |
-| Lessons studied and documented | 6 of 14 |
-| Module lesson coverage | 42.9% |
+| Lessons studied | 7 of 14 |
+| Remaining lessons | 7 |
+| Module lesson coverage | 50% |
 | Current mastery | L2 (Partial) |
 | Target mastery | L4 |
-| Last lesson studied | 01.2.5 — File and Directory Management |
-| Next lesson | 01.2.6 — Standard Input, Output and Error |
+| Last lesson studied | 01.2.6 — Standard Input, Output and Error |
+| Next lesson | 01.2.7 — Redirection and Pipes |
+| Latest guided lab results | 7 of 7 completed |
 | Independent assessment | Pending |
+| Troubleshooting assessment | Pending |
 | Examination readiness | Not yet assessed |
 
-Lesson coverage represents progress through the learning material, not examination readiness.
+**Module 01 Progress**
+
+`██████████░░░░░░░░░░` 50%
+
+Lesson coverage represents progress through the learning material, not examination readiness or independent technical mastery.
 
 Detailed learning progress, verification requirements, and assessment results are maintained in the [Progress Tracker](docs/progress-tracker.md).
+
+## Current Technical Skills
+
+### Linux Fundamentals
+
+- Linux operating system architecture.
+- Kernel and user-space interaction.
+- Terminal and Bash shell operation.
+- Command execution and environment variables.
+- Process and system resource inspection.
+
+### Filesystem and File Management
+
+- Linux filesystem hierarchy.
+- Absolute and relative path navigation.
+- File and directory creation.
+- File copying, movement, and removal.
+- File metadata and timestamp inspection.
+- Filesystem searching and file comparison.
+
+### Standard Streams and Process Input/Output
+
+- Standard input, output, and error.
+- File descriptors and descriptor inheritance.
+- Process file descriptor inspection through `/proc`.
+- Interactive input using Bash.
+- File-based standard input.
+- Basic output and error redirection.
+- Output suppression using `/dev/null`.
+- Command exit status verification.
+- Diagnosing common input and output problems.
+
+These skills have been practiced through guided implementation. Independent mastery remains subject to practical assessment.
+
+## Latest Learning Checkpoint
+
+**Lesson:** 01.2.6 — Standard Input, Output and Error.
+
+| Practical Exercise | Status |
+|---|---|
+| Standard file descriptor inspection | Passed |
+| Interactive standard input | Complete — final verification self-reported |
+| Standard output generation | Passed |
+| Standard error generation | Passed |
+| Output and error separation | Passed |
+| File-based standard input | Passed |
+| Output suppression | Passed |
+
+**Guided implementation:** 7 of 7 exercises completed.
+
+**Mastery:** L2 — Guided implementation.
+
+**Remaining requirements:** Independent implementation, formal troubleshooting assessment, and practical evidence collection.
 
 ## Project Documentation
 
@@ -216,8 +276,60 @@ The repository uses Git branches to separate active learning from completed modu
 
 Learning documentation is committed at meaningful checkpoints. A module is reviewed and assessed before being merged into the main branch.
 
+### Completed Repository Checkpoints
+
+| Commit | Description |
+|---|---|
+| `3ebcab3` | Initialize RHCSA RHEL 10 preparation repository |
+| `c778290` | Document Linux fundamentals, command execution and filesystem hierarchy |
+| `5b0fc52` | Document command structure, path navigation and file management |
+| `2888705` | Synchronize module progress and initialize essential tools overview |
+
+### Next Planned Checkpoint
+
+The next learning checkpoint will include:
+
+- Lesson 01.2.6 — Standard Input, Output and Error.
+- Lesson 01.2.7 — Redirection and Pipes.
+- Updated conceptual documentation.
+- Updated guided practical labs.
+- Updated troubleshooting documentation.
+- Synchronized learning progress.
+
+The active study branch will remain separate from the main branch until Module 01 has been completed and assessed.
+
+## Project Status
+
+| Phase | Description | Status |
+|---|---|---|
+| Phase 00 | Repository initialization and lab preparation | Complete |
+| Phase 01 | Linux foundations and essential tools | In Progress |
+| Phase 02 | Remaining examination domains | Pending |
+| Phase 03 | Mock examinations and targeted remediation | Pending |
+| Phase 04 | Final examination readiness assessment | Pending |
+
+**Current focus:** Lesson 01.2.7 — Redirection and Pipes.
+
+The next lesson introduces:
+
+- Overwrite and append redirection.
+- Standard input redirection.
+- File descriptor duplication.
+- Redirection execution order.
+- Combining standard output and standard error.
+- Linux pipelines.
+- The `tee` command.
+- Pipeline exit statuses.
+- Bash `PIPESTATUS` and `pipefail`.
+
 ## References
 
 - [Official RHCSA EX200 Exam Objectives](https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam)
 - [RHEL 10 Documentation](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10)
-- [Red Hat Developer Resources](https://developers.redhat
+- [Red Hat Developer Resources](https://developers.redhat.com/)
+
+## Disclaimer
+
+This repository is an independent learning and certification preparation project. It is not affiliated with or endorsed by Red Hat.
+
+All practical exercises are intended for authorized lab environments. The repository does not contain confidential examination questions or examination dumps.
