@@ -2152,3 +2152,761 @@ Screenshot collection remains pending.
 **Mastery:** L2.
 
 Independent implementation and formal assessments remain pending.
+
+## Lesson 01.2.7 — Redirection and Pipes
+
+**Environment:** Server A — RHEL 10.3.
+
+**Lab directory:** `~/rhcsa-labs/redirection-pipes`.
+
+**Status:** Guided implementation complete — self-reported.
+
+**Starting mastery:** L0.
+
+**Current mastery:** L2 — Provisional.
+
+### Lab Objectives
+
+- Configure standard input and output redirection.
+- Distinguish overwrite and append operations.
+- Redirect standard error independently.
+- Combine standard output and standard error.
+- Understand redirection execution order.
+- Construct multistage pipelines.
+- Save and display command output using `tee`.
+- Detect pipeline failures.
+- Prevent accidental file overwrites.
+
+### Lab A — Prepare the Practice Environment
+
+#### Objective
+
+Create an isolated directory structure for redirection and pipeline exercises.
+
+#### Implementation
+
+```bash
+mkdir -p ~/rhcsa-labs/redirection-pipes/{reports,logs,data}
+
+cd ~/rhcsa-labs/redirection-pipes
+
+pwd
+
+ls -R
+```
+
+#### Expected Directory Structure
+
+```text
+redirection-pipes/
+├── data/
+├── logs/
+└── reports/
+```
+
+#### Conclusion
+
+An isolated practice environment allows experimentation without modifying important system files.
+
+**Status:** Complete — self-reported.
+
+### Lab B — Overwrite and Append Redirection
+
+#### Objective
+
+Understand how overwrite and append operators affect existing file contents.
+
+#### Implementation
+
+```bash
+echo "First report" > reports/report.txt
+
+cat reports/report.txt
+
+echo "Second report" > reports/report.txt
+
+cat reports/report.txt
+
+echo "Third report" >> reports/report.txt
+
+echo "Fourth report" >> reports/report.txt
+
+cat reports/report.txt
+
+wc -l reports/report.txt
+```
+
+#### Expected Result
+
+```text
+Second report
+Third report
+Fourth report
+```
+
+Expected line count:
+
+```text
+3 reports/report.txt
+```
+
+#### Verification
+
+| Operation | Expected Behavior |
+|---|---|
+| Initial `>` | Create destination file |
+| Second `>` | Replace existing contents |
+| First `>>` | Append information |
+| Second `>>` | Preserve and append information |
+| `wc -l` | Confirm three lines |
+
+#### Conclusion
+
+Overwrite redirection truncates existing file contents, while append redirection preserves existing information.
+
+**Status:** Complete — self-reported.
+
+### Lab C — Standard Input Redirection
+
+#### Objective
+
+Redirect file contents into a command through standard input.
+
+#### Implementation
+
+```bash
+printf 'Linux\nBash\nRHCSA\nDocker\nAWS\n' > data/tools.txt
+
+cat data/tools.txt
+
+sort < data/tools.txt
+
+sort < data/tools.txt > reports/sorted-tools.txt
+
+cat reports/sorted-tools.txt
+
+wc -l < data/tools.txt
+```
+
+#### Expected Sorted Output
+
+```text
+AWS
+Bash
+Docker
+Linux
+RHCSA
+```
+
+Expected line count:
+
+```text
+5
+```
+
+#### Verify Original Input
+
+```bash
+cat data/tools.txt
+```
+
+Expected contents:
+
+```text
+Linux
+Bash
+RHCSA
+Docker
+AWS
+```
+
+#### Conclusion
+
+Input redirection connects an existing file to standard input without modifying the original file when a separate output destination is used.
+
+**Status:** Complete — self-reported.
+
+### Lab D — Separate and Combine Output Streams
+
+#### Objective
+
+Redirect standard output and standard error independently and combine both streams when required.
+
+#### Separate Output Streams
+
+```bash
+ls /etc/hostname /missing-directory > reports/results.txt 2> logs/errors.log
+
+echo $?
+
+cat reports/results.txt
+
+cat logs/errors.log
+```
+
+#### Expected Standard Output
+
+```text
+/etc/hostname
+```
+
+#### Expected Standard Error
+
+```text
+ls: cannot access '/missing-directory': No such file or directory
+```
+
+Expected exit status:
+
+```text
+2
+```
+
+#### Append Diagnostic Messages
+
+```bash
+ls /another-missing-directory 2>> logs/errors.log
+
+cat logs/errors.log
+```
+
+The error log should contain both diagnostic messages.
+
+#### Combine Standard Output and Standard Error
+
+```bash
+ls /etc/hostname /missing-directory > logs/combined.log 2>&1
+
+cat logs/combined.log
+```
+
+#### Bash Shorthand
+
+```bash
+ls /etc/hostname /missing-directory &> logs/combined-short.log
+
+cat logs/combined-short.log
+```
+
+#### Verification
+
+```bash
+wc -l reports/results.txt
+
+wc -l logs/errors.log
+
+wc -l logs/combined.log
+
+diff logs/combined.log logs/combined-short.log
+```
+
+Expected results:
+
+| File | Expected Lines |
+|---|---:|
+| `results.txt` | 1 |
+| `errors.log` | 2 |
+| `combined.log` | 2 |
+| `combined-short.log` | 2 |
+
+The combined log files should contain equivalent output.
+
+#### Conclusion
+
+Standard output and standard error can be managed independently or combined through file descriptor duplication.
+
+**Status:** Complete — self-reported.
+
+### Lab E — Redirection Execution Order
+
+#### Objective
+
+Demonstrate how the order of redirection operators affects final output destinations.
+
+#### Implementation A
+
+```bash
+ls /etc/hostname /missing-directory > reports/order-a.txt 2>&1
+
+cat reports/order-a.txt
+```
+
+Expected behavior:
+
+- Standard output is redirected to the file.
+- Standard error is duplicated onto the redirected stdout destination.
+- Both streams are stored in the file.
+
+#### Implementation B
+
+```bash
+ls /etc/hostname /missing-directory 2>&1 > reports/order-b.txt
+
+cat reports/order-b.txt
+```
+
+Expected behavior:
+
+- Standard error is duplicated onto the original stdout destination.
+- Standard output is subsequently redirected to the file.
+- The diagnostic message remains visible in the terminal.
+
+#### Verification
+
+```bash
+wc -l reports/order-a.txt reports/order-b.txt
+
+diff -u reports/order-a.txt reports/order-b.txt
+```
+
+#### Expected Results
+
+| File | Expected Lines |
+|---|---:|
+| `order-a.txt` | 2 |
+| `order-b.txt` | 1 |
+
+#### Conclusion
+
+Bash processes redirections from left to right. File descriptor duplication uses the current destination rather than establishing a permanent relationship.
+
+**Status:** Complete — self-reported.
+
+### Lab F — Construct Linux Pipelines
+
+#### Objective
+
+Connect multiple Linux commands into data-processing workflows.
+
+#### Basic Pipelines
+
+```bash
+ls /etc | wc -l
+
+head -n 5 /etc/passwd | wc -l
+```
+
+The second pipeline should produce:
+
+```text
+5
+```
+
+#### Multistage Pipeline
+
+```bash
+printf 'Linux\nBash\nLinux\nRHCSA\nBash\n' | sort | uniq -c
+```
+
+Expected output:
+
+```text
+      2 Bash
+      2 Linux
+      1 RHCSA
+```
+
+#### Create a Practice Dataset
+
+```bash
+printf 'Linux\nBash\nLinux\nRHCSA\nBash\nDocker\n' > data/skills.txt
+```
+
+#### Process the Dataset
+
+```bash
+sort data/skills.txt | uniq -c
+```
+
+#### Save the Results
+
+```bash
+sort data/skills.txt | uniq -c > reports/skill-counts.txt
+
+cat reports/skill-counts.txt
+```
+
+Expected output:
+
+```text
+      2 Bash
+      1 Docker
+      2 Linux
+      1 RHCSA
+```
+
+#### Compare Pipeline Stream Behavior
+
+```bash
+ls /etc/hostname /missing-directory | wc -l
+
+ls /etc/hostname /missing-directory |& wc -l
+```
+
+| Pipeline | Expected Count |
+|---|---:|
+| Standard output only | 1 |
+| Standard output and error | 2 |
+
+The first pipeline displays the diagnostic message separately in the terminal.
+
+#### Conclusion
+
+Pipelines allow independent utilities to cooperate through standard streams and kernel-managed communication channels.
+
+**Status:** Complete — self-reported.
+
+### Lab G — Display and Save Output Using tee
+
+#### Objective
+
+Use `tee` to display command output while simultaneously saving it to files.
+
+#### Implementation
+
+```bash
+hostname | tee reports/hostname.txt
+
+cat reports/hostname.txt
+
+date | tee -a reports/hostname.txt
+
+cat reports/hostname.txt
+```
+
+#### Generate System Resource Reports
+
+```bash
+df -h | tee reports/disk-usage.txt
+
+free -h | tee reports/memory-usage.txt
+```
+
+#### Multistage Pipeline with tee
+
+```bash
+sort data/skills.txt | uniq -c | tee reports/skills-summary.txt
+```
+
+#### Verification
+
+```bash
+ls -lh reports/
+
+cat reports/hostname.txt
+
+cat reports/disk-usage.txt
+
+cat reports/memory-usage.txt
+
+cat reports/skills-summary.txt
+
+diff reports/skill-counts.txt reports/skills-summary.txt
+```
+
+The two skill summary files should contain identical results.
+
+#### Conclusion
+
+The `tee` command supports simultaneous terminal monitoring and persistent report generation.
+
+**Status:** Complete — self-reported.
+
+### Lab H — Pipeline Failure Detection
+
+#### Objective
+
+Understand default pipeline exit statuses, inspect individual command results and enable improved failure detection.
+
+#### Start a Temporary Shell
+
+```bash
+bash
+
+set +o pipefail
+```
+
+#### Default Pipeline Behavior
+
+```bash
+ls /missing-directory | wc -l
+
+echo $?
+```
+
+Expected pipeline exit status:
+
+```text
+0
+```
+
+The first command fails, but the final command succeeds.
+
+#### Inspect Individual Exit Statuses
+
+```bash
+ls /missing-directory | wc -l
+
+echo "${PIPESTATUS[@]}"
+```
+
+Expected result:
+
+```text
+2 0
+```
+
+#### Enable Pipefail
+
+```bash
+set -o pipefail
+
+ls /missing-directory | wc -l
+
+echo $?
+```
+
+Expected pipeline exit status:
+
+```text
+2
+```
+
+#### Verify Successful Pipeline Execution
+
+```bash
+printf 'Linux\nBash\n' | wc -l
+
+echo $?
+```
+
+Expected line count:
+
+```text
+2
+```
+
+Expected exit status:
+
+```text
+0
+```
+
+#### Exit Temporary Shell
+
+```bash
+exit
+```
+
+#### Expected Results Summary
+
+| Verification | Expected Result |
+|---|---|
+| Failed `ls` command | 2 |
+| Successful `wc` command | 0 |
+| Default pipeline status | 0 |
+| PIPESTATUS array | 2 0 |
+| Pipeline status with pipefail | 2 |
+| Successful pipeline status | 0 |
+
+#### Conclusion
+
+The default pipeline exit status can conceal earlier failures. Bash provides `PIPESTATUS` and `pipefail` to improve failure detection.
+
+**Status:** Complete — self-reported.
+
+### Lab I — Prevent Accidental File Overwriting
+
+#### Objective
+
+Use Bash noclobber protection to prevent unintended file truncation.
+
+#### Start a Temporary Shell
+
+```bash
+bash
+
+echo "Important information" > reports/protected.txt
+
+set -o noclobber
+```
+
+#### Attempt an Overwrite
+
+```bash
+echo "Replacement information" > reports/protected.txt
+```
+
+Expected behavior:
+
+Bash refuses to overwrite the existing regular file.
+
+#### Verify Original Contents
+
+```bash
+cat reports/protected.txt
+```
+
+Expected output:
+
+```text
+Important information
+```
+
+#### Append Additional Information
+
+```bash
+echo "Additional information" >> reports/protected.txt
+
+cat reports/protected.txt
+```
+
+Expected output:
+
+```text
+Important information
+Additional information
+```
+
+#### Explicitly Override Protection
+
+```bash
+echo "Authorized replacement" >| reports/protected.txt
+
+cat reports/protected.txt
+```
+
+Expected output:
+
+```text
+Authorized replacement
+```
+
+#### Exit Temporary Shell
+
+```bash
+exit
+```
+
+#### Conclusion
+
+Noclobber reduces accidental overwriting of existing regular files through shell output redirection while allowing append operations and intentional overrides.
+
+**Status:** Complete — self-reported.
+
+### Final Verification
+
+Execute the following commands to inspect the completed practice environment:
+
+```bash
+cd ~/rhcsa-labs/redirection-pipes
+
+ls -R
+
+cat reports/report.txt
+
+cat reports/sorted-tools.txt
+
+cat reports/skill-counts.txt
+
+cat reports/skills-summary.txt
+
+wc -l reports/order-a.txt reports/order-b.txt
+
+diff reports/skill-counts.txt reports/skills-summary.txt
+
+cat reports/protected.txt
+
+set -o | grep -E 'pipefail|noclobber'
+
+cd ~
+```
+
+The temporary shell option changes should not affect the original shell configuration.
+
+### Expected Core Practice Directory Structure
+
+```text
+redirection-pipes/
+├── data/
+│   ├── skills.txt
+│   └── tools.txt
+├── logs/
+│   ├── combined-short.log
+│   ├── combined.log
+│   └── errors.log
+└── reports/
+    ├── disk-usage.txt
+    ├── hostname.txt
+    ├── memory-usage.txt
+    ├── order-a.txt
+    ├── order-b.txt
+    ├── protected.txt
+    ├── report.txt
+    ├── results.txt
+    ├── skill-counts.txt
+    ├── skills-summary.txt
+    └── sorted-tools.txt
+```
+
+Additional files may exist following the troubleshooting exercises.
+
+### Guided Lab Results
+
+| Lab | Objective | Status |
+|---|---|---|
+| A | Prepare practice environment | Complete — Self-reported |
+| B | Overwrite and append redirection | Complete — Self-reported |
+| C | Standard input redirection | Complete — Self-reported |
+| D | Separate and combine streams | Complete — Self-reported |
+| E | Redirection execution order | Complete — Self-reported |
+| F | Construct Linux pipelines | Complete — Self-reported |
+| G | Use tee | Complete — Self-reported |
+| H | Pipeline failure detection | Complete — Self-reported |
+| I | Noclobber protection | Complete — Self-reported |
+
+**Guided lab completion:** 9 of 9 reported complete.
+
+**Terminal output verification:** Pending.
+
+### Practical Evidence
+
+The following screenshots are planned for the practical evidence directory.
+
+| Screenshot | Description | Status |
+|---|---|---|
+| `30-overwrite-append-redirection.png` | Overwrite and append operations | Deferred |
+| `31-standard-input-redirection.png` | File-based standard input | Deferred |
+| `32-output-stream-separation.png` | Separate and combined streams | Deferred |
+| `33-redirection-execution-order.png` | Left-to-right redirection behavior | Deferred |
+| `34-multistage-pipelines.png` | Multistage command processing | Deferred |
+| `35-tee-system-reports.png` | Simultaneous output and report generation | Deferred |
+| `36-pipeline-failure-detection.png` | PIPESTATUS and pipefail verification | Deferred |
+| `37-noclobber-protection.png` | Overwrite protection and explicit override | Deferred |
+
+### Completion Checklist
+
+- [x] Prepare isolated practice environment.
+- [x] Practice overwrite redirection.
+- [x] Practice append redirection.
+- [x] Practice standard input redirection.
+- [x] Separate standard output and standard error.
+- [x] Combine output streams.
+- [x] Practice redirection execution order.
+- [x] Construct multistage pipelines.
+- [x] Generate reports using tee.
+- [x] Practice individual pipeline status inspection.
+- [x] Practice pipefail.
+- [x] Practice noclobber protection.
+- [ ] Review terminal output.
+- [ ] Complete independent implementation assessment.
+- [ ] Complete formal troubleshooting assessment.
+- [ ] Collect practical screenshots.
+
+### Mastery Status
+
+**Current mastery:** L2 — Guided implementation reported complete.
+
+**Target mastery:** L4.
+
+Independent implementation, terminal evidence review and formal troubleshooting assessments remain pending.

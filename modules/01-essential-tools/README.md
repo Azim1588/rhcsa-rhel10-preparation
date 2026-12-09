@@ -4,7 +4,7 @@
 ![Module](https://img.shields.io/badge/Module-01-blue)
 ![Status](https://img.shields.io/badge/Status-In%20Progress-blue)
 ![Mastery](https://img.shields.io/badge/Mastery-L2%20Partial-orange)
-![Progress](https://img.shields.io/badge/Progress-50%25-blue)
+![Progress](https://img.shields.io/badge/Progress-57.1%25-blue)
 
 ## 1. Overview
 
@@ -79,8 +79,8 @@ The objective is to develop technical understanding rather than memorize command
 | 01.2.4 | Absolute and Relative Paths | Complete — Self-Reported | L2 |
 | 01.2.5 | File and Directory Management | Complete | L2 |
 | 01.2.6 | Standard Input, Output and Error | Complete — Final Verification Self-Reported | L2 |
-| 01.2.7 | Redirection and Pipes | Next | L0 |
-| 01.2.8 | Text Processing and Regular Expressions | Pending | L0 |
+| 01.2.7 | Redirection and Pipes | Complete — Self-Reported | L2 |
+| 01.2.8 | Text Processing and Regular Expressions | Next | L0 |
 | 01.2.9 | Inodes, Hard Links and Symbolic Links | Pending | L0 |
 | 01.2.10 | Ownership and Permissions | Pending | L0 |
 | 01.2.11 | Archiving and Compression | Pending | L0 |
@@ -92,21 +92,21 @@ The objective is to develop technical understanding rather than memorize command
 | Metric | Result |
 |---|---|
 | Total lessons | 14 |
-| Lessons studied | 7 |
-| Remaining lessons | 7 |
-| Lesson coverage | 50% |
+| Lessons studied | 8 |
+| Remaining lessons | 6 |
+| Lesson coverage | 57.1% |
 | Current mastery | L2 (Partial) |
 | Target mastery | L4 |
-| Last lesson studied | 01.2.6 — Standard Input, Output and Error |
-| Next lesson | 01.2.7 — Redirection and Pipes |
-| Latest guided lab completion | 7 of 7 |
+| Last lesson studied | 01.2.7 — Redirection and Pipes |
+| Next lesson | 01.2.8 — Text Processing and Regular Expressions |
+| Latest guided lab completion | 9 of 9 — Self-reported |
 | Independent assessment | Pending |
 | Troubleshooting assessment | Pending |
 | Final assessment | Pending |
 
 ### Module Progress
 
-`██████████░░░░░░░░░░` 50%
+`███████████░░░░░░░░░` 57.1%
 
 Lesson coverage does not represent independent mastery or examination readiness.
 
@@ -116,27 +116,32 @@ Guided implementation establishes foundational practical experience. Independent
 
 | Document | Description | Status |
 |---|---|---|
-| [Concepts](concepts.md) | Technical concepts, command syntax and underlying mechanisms | In Progress |
-| [Guided Labs](guided-labs.md) | Guided practical implementation and verification | In Progress |
+| [Concepts](concepts.md) | Technical concepts, command syntax and underlying mechanisms | Updated |
+| [Guided Labs](guided-labs.md) | Guided practical implementation and verification | Updated |
 | [Independent Labs](independent-labs.md) | Independent practical exercises | Pending |
-| [Troubleshooting](troubleshooting.md) | Diagnostic procedures and failure scenarios | In Progress |
+| [Troubleshooting](troubleshooting.md) | Diagnostic procedures and failure scenarios | Updated |
 | [Assessment](assessment.md) | Conceptual and practical assessments | Pending |
 | [Practical Evidence](images/) | Screenshots and implementation evidence | Deferred |
 
 ### Latest Documentation Update
 
-The latest learning material covers Lesson 01.2.6 — Standard Input, Output and Error.
+The latest learning material covers Lesson 01.2.7 — Redirection and Pipes.
 
 The documentation update includes:
 
-- Standard input, output and error concepts.
-- Process file descriptors and inheritance.
-- Interactive input exercises.
-- Standard stream inspection through `/proc`.
-- Output and error separation.
-- File-based input.
-- Output suppression.
-- Common input/output troubleshooting scenarios.
+- Standard input and output redirection.
+- Overwrite and append operations.
+- Standard error redirection.
+- File descriptor duplication.
+- Left-to-right redirection execution.
+- Single-stage and multistage pipelines.
+- Simultaneous output display and storage using `tee`.
+- Pipeline failure detection using `PIPESTATUS` and `pipefail`.
+- File overwrite protection using `noclobber`.
+- Safe temporary file processing.
+- Ten documented redirection and pipeline troubleshooting scenarios.
+
+Lesson 01.2.7 lab completion is self-reported. Terminal output has not yet been reviewed.
 
 Documentation is developed progressively and committed at meaningful learning checkpoints.
 
@@ -195,6 +200,21 @@ Documentation is developed progressively and committed at meaningful learning ch
 - File truncation during output redirection.
 - Distinguishing diagnostic messages from command exit statuses.
 
+### Redirection and Pipelines
+
+- Overwrite and append redirection.
+- Standard input redirection.
+- Standard error redirection.
+- File descriptor duplication.
+- Left-to-right redirection execution.
+- Single-stage and multistage pipelines.
+- Combined output stream processing.
+- Simultaneous display and file output using `tee`.
+- Individual pipeline status inspection using `PIPESTATUS`.
+- Pipeline failure detection using `pipefail`.
+- Accidental overwrite prevention using `noclobber`.
+- Safe temporary file processing.
+
 ### Practical Troubleshooting Skills
 
 - Diagnosing command resolution and PATH problems.
@@ -206,6 +226,9 @@ Documentation is developed progressively and committed at meaningful learning ch
 - Diagnosing unexpected terminal output.
 - Investigating suppressed error messages.
 - Detecting unintended output file truncation.
+- Diagnosing incorrect redirection order.
+- Detecting hidden pipeline failures.
+- Recognizing noclobber overwrite protection.
 - Verifying command completion using exit statuses.
 
 ## 9. Commands Practiced
@@ -234,12 +257,18 @@ Documentation is developed progressively and committed at meaningful learning ch
 | `;` | Execute commands sequentially |
 | `&&` | Execute the next command following success |
 | `||` | Execute the next command following failure |
-| `>` | Redirect standard output |
-| `2>` | Redirect standard error |
+| `>` | Overwrite standard output |
+| `>>` | Append standard output |
+| `2>` | Overwrite standard error |
+| `2>>` | Append standard error |
 | `<` | Redirect standard input |
-| `>&2` | Redirect standard output to the current standard error destination |
+| `>&2` | Send standard output to the current standard error destination |
+| `2>&1` | Send standard error to the current standard output destination |
+| `|` | Pipe standard output to the next command |
+| `|&` | Pipe standard output and standard error |
+| `tee` | Display output and write it to a file |
 
-Advanced redirection and pipeline operators will be covered in Lesson 01.2.7.
+These operators were practiced in Lesson 01.2.7. Lab completion is self-reported.
 
 ### Special Files and Paths Practiced
 
@@ -255,6 +284,64 @@ Advanced redirection and pipeline operators will be covered in Lesson 01.2.7.
 This list will expand as additional lessons are completed.
 
 ## 10. Latest Practical Checkpoint
+
+**Lesson:** 01.2.7 — Redirection and Pipes.
+
+**Status:** Guided implementation complete — self-reported.
+
+**Lab environment:** Server A — RHEL 10.3.
+
+**Lab directory:** `~/rhcsa-labs/redirection-pipes`.
+
+**Current mastery:** L2 — Provisional.
+
+### Guided Lab Results
+
+| Guided Exercise | Result |
+|---|---|
+| A — Prepare the practice environment | Complete — Self-Reported |
+| B — Overwrite and append redirection | Complete — Self-Reported |
+| C — Standard input redirection | Complete — Self-Reported |
+| D — Separate and combine output streams | Complete — Self-Reported |
+| E — Redirection execution order | Complete — Self-Reported |
+| F — Construct Linux pipelines | Complete — Self-Reported |
+| G — Display and save output using tee | Complete — Self-Reported |
+| H — Pipeline failure detection | Complete — Self-Reported |
+| I — Noclobber protection | Complete — Self-Reported |
+
+**Result:** 9 of 9 guided exercises reported complete.
+
+**Mastery:** L2 — Provisional.
+
+Terminal output verification is pending. Independent implementation and formal troubleshooting assessments remain pending.
+
+### Practical Lab Directory
+
+```text
+~/rhcsa-labs/redirection-pipes/
+├── data/
+├── logs/
+└── reports/
+```
+
+### Troubleshooting Outcomes
+
+Ten redirection and pipeline troubleshooting scenarios are documented, including overwritten file contents, truncation before command execution, visible standard error, incorrect redirection order, hidden pipeline failure, unexpected `PIPESTATUS` values, `noclobber` protection, empty input files during processing, redirection that fails before execution, and pipelines that do not process standard error.
+
+### Practical Evidence
+
+| Screenshot | Status |
+|---|---|
+| `30-overwrite-append-redirection.png` | Deferred |
+| `31-standard-input-redirection.png` | Deferred |
+| `32-output-stream-separation.png` | Deferred |
+| `33-redirection-execution-order.png` | Deferred |
+| `34-multistage-pipelines.png` | Deferred |
+| `35-tee-system-reports.png` | Deferred |
+| `36-pipeline-failure-detection.png` | Deferred |
+| `37-noclobber-protection.png` | Deferred |
+
+### Previous Practical Checkpoint
 
 **Lesson:** 01.2.6 — Standard Input, Output and Error.
 
@@ -336,6 +423,7 @@ Independent implementation and formal troubleshooting assessments remain pending
 - [ ] Complete remaining verification exercises for Lesson 01.2.3.
 - [ ] Verify Lesson 01.2.4 terminal output.
 - [ ] Collect terminal evidence for Lesson 01.2.6 final verification.
+- [ ] Review terminal output for Lesson 01.2.7.
 - [ ] Complete independent exercises for studied lessons.
 - [ ] Complete independent file management exercises.
 - [ ] Complete independent standard streams exercises.
@@ -391,7 +479,7 @@ These are internal learning targets and do not represent official Red Hat examin
 - [x] Study absolute and relative paths.
 - [x] Complete guided file and directory management.
 - [x] Complete guided standard streams implementation.
-- [ ] Complete redirection and pipelines.
+- [x] Complete guided redirection and pipelines.
 - [ ] Complete text processing and regular expressions.
 - [ ] Complete hard links and symbolic links.
 - [ ] Complete ownership and permissions.
@@ -417,9 +505,8 @@ These are internal learning targets and do not represent official Red Hat examin
 
 The current documentation update covers:
 
-- Lesson 01.2.6 conceptual material.
-- Lesson 01.2.6 guided practical implementation.
-- Lesson 01.2.6 troubleshooting scenarios.
+- Lesson 01.2.6 — Standard Input, Output and Error.
+- Lesson 01.2.7 — Redirection and Pipes.
 - Updated progress tracker.
 - Updated root README.
 - Updated Module 01 README.
@@ -428,10 +515,7 @@ The current documentation update covers:
 
 ### Next Planned Commit
 
-The next learning checkpoint will combine:
-
-- Lesson 01.2.6 — Standard Input, Output and Error.
-- Lesson 01.2.7 — Redirection and Pipes.
+The pending learning checkpoint includes Lesson 01.2.6 and Lesson 01.2.7.
 
 Planned commit message:
 
@@ -459,53 +543,24 @@ The module will remain on its study branch until learning activities and assessm
 
 ## 15. Next Lesson
 
-**Lesson 01.2.7 — Redirection and Pipes**
+**Lesson 01.2.8 — Text Processing and Regular Expressions**
 
 ### Lesson Objectives
 
-The next lesson develops the ability to control the flow of information between Linux processes, files and devices.
+The next lesson develops the ability to inspect, filter, and transform text from files and command output.
 
-Topics include:
+Planned topics include:
 
-- Standard input redirection.
-- Standard output redirection.
-- Standard error redirection.
-- Overwrite redirection using `>`.
-- Append redirection using `>>`.
-- Standard error append redirection using `2>>`.
-- File descriptor duplication.
-- Combining stdout and stderr.
-- Redirection execution order.
-- Output suppression.
-- Linux pipelines using `|`.
-- Combined output pipelines using `|&`.
-- Saving and displaying output using `tee`.
-- Pipeline exit statuses.
-- Bash `PIPESTATUS`.
-- Bash `pipefail`.
-- Common redirection and pipeline failures.
-
-### Conceptual Architecture
-
-```text
-Input Source
-     |
-     v
-  Process A
-     |
-   stdout
-     |
-     v
-    Pipe
-     |
-     v
-   stdin
-     |
-  Process B
-     |
-     v
-Final Result
-```
+- Text file inspection.
+- Pattern matching using `grep`.
+- Basic and extended regular expressions.
+- Text extraction using `cut`.
+- Text transformation using `tr`.
+- Text processing using `sed`.
+- Field-based processing using `awk`.
+- Sorting and duplicate management.
+- Log analysis.
+- Combining text-processing utilities with pipelines.
 
 ### Real-World Applications
 
@@ -515,8 +570,6 @@ These concepts are applicable to:
 - Log processing and analysis.
 - Bash scripting and automation.
 - Application deployment.
-- Docker and container logging.
-- Continuous integration pipelines.
 - Infrastructure troubleshooting.
 - Backend engineering operations.
 
@@ -537,16 +590,18 @@ The lesson will include conceptual learning, guided implementation, verification
 
 ## Module Status
 
-**In Progress — 50% lesson coverage.**
+**In Progress — 57.1% lesson coverage.**
 
-**Lessons studied:** 7 of 14.
+**Lessons studied:** 8 of 14.
+
+**Remaining lessons:** 6.
 
 **Current mastery:** L2 (Partial).
 
 **Target mastery:** L4.
 
-**Last lesson:** 01.2.6 — Standard Input, Output and Error.
+**Last lesson:** 01.2.7 — Redirection and Pipes.
 
-**Next lesson:** 01.2.7 — Redirection and Pipes.
+**Next lesson:** 01.2.8 — Text Processing and Regular Expressions.
 
-**Next milestone:** Complete redirection and pipelines, continue the remaining essential tools lessons, and begin independent implementation assessments.
+**Next milestone:** Complete text processing and regular expressions, continue the remaining essential tools lessons, and begin independent implementation assessments.

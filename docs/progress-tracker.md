@@ -74,7 +74,7 @@ The objective is to develop conceptual understanding, independent implementation
 | 01.2.4 | Absolute and Relative Paths | Complete | Complete (Self-Reported) | Complete | L2 |
 | 01.2.5 | File and Directory Management | Complete | Complete | Complete | L2 |
 | 01.2.6 | Standard Input, Output and Error | Complete | Complete (Final Verification Self-Reported) | Pending local confirmation | L2 |
-| 01.2.7 | Redirection and Pipes | Next | Pending | Pending | L0 |
+| 01.2.7 | Redirection and Pipes | Complete | Complete (Self-Reported) | Complete | L2 |
 | 01.2.8 | Text Processing and Regular Expressions | Pending | Pending | Pending | L0 |
 | 01.2.9 | Inodes, Hard Links and Symbolic Links | Pending | Pending | Pending | L0 |
 | 01.2.10 | Ownership and Permissions | Pending | Pending | Pending | L0 |
@@ -87,9 +87,9 @@ The objective is to develop conceptual understanding, independent implementation
 | Metric | Result |
 |---|---|
 | Total lessons | 14 |
-| Lessons studied | 7 |
-| Remaining lessons | 7 |
-| Lesson coverage | 50% |
+| Lessons studied | 8 |
+| Remaining lessons | 6 |
+| Lesson coverage | 57.1% |
 | Current mastery | L2 (Partial) |
 | Target mastery | L4 |
 | Independent assessment | Pending |
@@ -230,7 +230,7 @@ Lesson coverage measures progress through the learning material. It does not rep
 
 Independent implementation and formal troubleshooting assessments remain pending.
 
-#### Latest Guided Lab Results
+#### Guided Lab Results — Lesson 01.2.6
 
 **Lesson:** 01.2.6 — Standard Input, Output and Error.
 
@@ -249,6 +249,28 @@ Independent implementation and formal troubleshooting assessments remain pending
 **Mastery:** L2.
 
 Final verification was self-reported. Independent implementation and formal troubleshooting assessments remain pending.
+
+#### Latest Guided Lab Results
+
+**Lesson:** 01.2.7 — Redirection and Pipes.
+
+| Exercise | Result |
+|---|---|
+| A — Prepare the practice environment | Complete (Self-Reported) |
+| B — Overwrite and append redirection | Complete (Self-Reported) |
+| C — Standard input redirection | Complete (Self-Reported) |
+| D — Separate and combine output streams | Complete (Self-Reported) |
+| E — Redirection execution order | Complete (Self-Reported) |
+| F — Construct Linux pipelines | Complete (Self-Reported) |
+| G — Display and save output using tee | Complete (Self-Reported) |
+| H — Pipeline failure detection | Complete (Self-Reported) |
+| I — Prevent accidental file overwriting | Complete (Self-Reported) |
+
+**Guided lab result:** 9 of 9 reported complete.
+
+**Mastery:** L2 — Provisional.
+
+Lab completion is self-reported. Terminal output verification, independent implementation, and formal troubleshooting assessments remain pending.
 
 #### Module Completion Checklist
 
@@ -271,6 +293,7 @@ Final verification was self-reported. Independent implementation and formal trou
 - [ ] Complete independent exercises for studied lessons.
 - [ ] Complete independent file management exercises.
 - [ ] Complete independent standard stream exercises.
+- [ ] Review terminal output for Lesson 01.2.7.
 - [ ] Complete formal troubleshooting exercises.
 - [ ] Collect screenshots for studied lessons.
 
@@ -278,11 +301,11 @@ Final verification was self-reported. Independent implementation and formal trou
 
 | Document | Status |
 |---|---|
-| README.md | Initialized — progress update pending local confirmation |
-| concepts.md | In Progress — Lesson 01.2.6 section prepared — local append pending confirmation |
-| guided-labs.md | In Progress — Lesson 01.2.6 section prepared — local append pending confirmation |
+| README.md | Updated |
+| concepts.md | Updated |
+| guided-labs.md | Updated |
 | independent-labs.md | Pending |
-| troubleshooting.md | In Progress — Lesson 01.2.6 section prepared — local append pending confirmation |
+| troubleshooting.md | Updated |
 | assessment.md | Pending |
 | images/ | Deferred |
 
@@ -305,7 +328,7 @@ Final verification was self-reported. Independent implementation and formal trou
 | `5b0fc52` | Document command structure, path navigation and file management | Completed |
 | `2888705` | Synchronize module progress and initialize essential tools overview | Completed |
 
-##### Latest Learning Checkpoint
+##### Recorded Commit Checkpoint
 
 **Commit:** `5b0fc52`
 
@@ -361,32 +384,55 @@ Recovery verification confirmed:
 docs: synchronize module progress and initialize essential tools overview
 ```
 
-##### Current Learning Documentation Checkpoint
+#### Latest Learning Checkpoint
 
-- Lesson 01.2.6 guided learning complete.
-- Append prepared lesson sections and verify cumulative documentation.
-- Synchronize both README files with 50% coverage.
-- Commit and push after Lesson 01.2.7, as planned.
+**Lesson:** 01.2.7 — Redirection and Pipes.
 
-#### Current Learning Position
+**Status:** Guided implementation complete — self-reported.
 
-**Last lesson studied:** 01.2.6 — Standard Input, Output and Error.
+**Environment:** Server A — RHEL 10.3.
 
-**Next lesson:** 01.2.7 — Redirection and Pipes.
+**Current mastery:** L2 — Provisional.
 
-**Current mastery:** L2 (Partial).
+**Guided labs:** 9 of 9 reported complete.
 
-**Module status:** In Progress.
+**Documented troubleshooting scenarios:** 10.
 
-**Lesson coverage:** 50%.
+##### Technical Skills Developed
 
-**Evidence notes:**
+- Standard input and output redirection.
+- Overwrite and append operations.
+- Standard error redirection.
+- File descriptor duplication.
+- Left-to-right redirection execution.
+- Single-stage and multistage pipelines.
+- Simultaneous output display and storage using tee.
+- Pipeline failure detection using PIPESTATUS.
+- Pipeline exit status management using pipefail.
+- File overwrite protection using noclobber.
+- Safe temporary file processing.
 
-- Lesson 01.2.3 has outstanding verification exercises.
-- Lesson 01.2.4 guided lab completion is based on self-reported completion. Terminal output verification remains pending.
-- Lesson 01.2.5 guided labs were verified using terminal output.
-- Lesson 01.2.6: six labs directly verified; final verification and correction of Lab B self-reported.
-- Independent mastery has not yet been established.
+##### Documentation Status
+
+| Document | Status |
+|---|---|
+| concepts.md | Updated |
+| guided-labs.md | Updated |
+| troubleshooting.md | Updated |
+| progress-tracker.md | Updated |
+| Practical screenshots | Deferred |
+| Terminal output verification | Pending |
+| Independent assessment | Pending |
+| Formal troubleshooting assessment | Pending |
+
+##### Current Learning Position
+
+- Lessons studied: 8 of 14.
+- Remaining lessons: 6.
+- Module coverage: 57.1%.
+- Current module mastery: L2 (Partial).
+- Target mastery: L4.
+- Next lesson: 01.2.8 — Text Processing and Regular Expressions.
 
 ## 5. Daily Assessment Template
 
@@ -454,6 +500,7 @@ Copy this template for each completed training day.
 | REM-005 | File management | Formal troubleshooting ability not yet assessed | High | Complete file management troubleshooting scenarios | Pending |
 | REM-006 | Practical evidence | Screenshots have been deferred | Medium | Collect and organize practical evidence | Pending |
 | REM-007 | Standard streams | Independent stream handling not yet assessed | High | Complete independent stdin, stdout and stderr exercises and troubleshooting | Pending |
+| REM-008 | Redirection and pipes | Independent implementation and pipeline failure diagnosis not yet assessed | High | Complete independent redirection, pipeline and troubleshooting exercises | Pending |
 
 ## 8. Final Readiness Assessment
 
@@ -471,13 +518,19 @@ Copy this template for each completed training day.
 
 **Current training day:** Day 01 — Essential Tools.
 
-**Last lesson studied:** Lesson 01.2.6 — Standard Input, Output and Error.
+**Last lesson studied:** Lesson 01.2.7 — Redirection and Pipes.
 
-**Next lesson:** Lesson 01.2.7 — Redirection and Pipes.
+**Next lesson:** Lesson 01.2.8 — Text Processing and Regular Expressions.
 
-**Current module coverage:** 50%.
+**Lessons studied:** 8 of 14.
+
+**Remaining lessons:** 6.
+
+**Current module coverage:** 57.1%.
 
 **Current mastery:** L2 (Partial).
+
+**Target mastery:** L4.
 
 **Overall preparation status:** In Progress.
 

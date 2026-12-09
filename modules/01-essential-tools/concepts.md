@@ -2553,3 +2553,550 @@ This allows application logging to be managed by infrastructure rather than requ
 | Guided troubleshooting | Complete |
 | Independent implementation | Pending |
 | Mastery level | L2 |
+
+## Lesson 01.2.7 — Redirection and Pipes
+
+### Learning Objectives
+
+- Understand Linux input and output redirection.
+- Control standard input, output and error destinations.
+- Distinguish overwrite and append operations.
+- Understand file descriptor duplication.
+- Explain redirection execution order.
+- Understand kernel-managed pipes.
+- Construct multistage command pipelines.
+- Save and display output using `tee`.
+- Detect failures within pipelines.
+- Prevent accidental file truncation.
+- Apply redirection and pipelines to system administration and automation.
+
+### 1. Redirection Fundamentals
+
+Redirection is a shell mechanism that changes the input and output destinations associated with a command's file descriptors.
+
+By default, interactive processes receive input from the terminal and send normal output and diagnostic messages to the terminal.
+
+Bash can modify these connections before executing a command.
+
+| File Descriptor | Stream | Default Destination |
+|---|---|---|
+| 0 | Standard input | Terminal |
+| 1 | Standard output | Terminal |
+| 2 | Standard error | Terminal |
+
+Redirection allows processes to communicate with files, devices and other processes without requiring changes to the application itself.
+
+### 2. Redirection Architecture
+
+```text
+Input File
+    |
+    v
+stdin (FD 0)
+    |
+ Process
+    |
+    +-- stdout (FD 1) --> Output File
+    |
+    +-- stderr (FD 2) --> Error File
+```
+
+The shell prepares the file descriptors before command execution.
+
+The Linux kernel provides the underlying file access and input/output mechanisms.
+
+Relevant system calls include:
+
+- `open()`
+- `openat()`
+- `read()`
+- `write()`
+- `dup2()`
+- `close()`
+
+### 3. Redirection Operators
+
+| Operator | Purpose |
+|---|---|
+| `>` | Overwrite standard output destination |
+| `1>` | Explicit standard output redirection |
+| `>>` | Append standard output |
+| `<` | Redirect standard input |
+| `2>` | Overwrite standard error destination |
+| `2>>` | Append standard error |
+| `2>&1` | Duplicate stdout destination onto stderr |
+| `>&2` | Duplicate stderr destination onto stdout |
+| `&>` | Redirect stdout and stderr |
+| `&>>` | Append stdout and stderr |
+| `>\|` | Override noclobber protection |
+| `\|` | Connect stdout to another process |
+| `\|&` | Connect stdout and stderr to another process |
+
+Some operators, including `&>` and `|&`, are Bash-supported extensions.
+
+### 4. Overwrite Redirection
+
+The `>` operator redirects standard output into a destination file.
+
+```bash
+echo "First report" > report.txt
+
+echo "Second report" > report.txt
+```
+
+The second command replaces the previous contents.
+
+Bash normally opens the destination using flags equivalent to:
+
+```text
+O_WRONLY | O_CREAT | O_TRUNC
+```
+
+| Flag | Purpose |
+|---|---|
+| O_WRONLY | Open for writing |
+| O_CREAT | Create a missing file |
+| O_TRUNC | Truncate an existing file |
+
+Truncation occurs during redirection setup, before the command executes.
+
+Consequently, a failed command can still leave an existing output file empty.
+
+### 5. Append Redirection
+
+The `>>` operator appends new information while preserving existing contents.
+
+```bash
+echo "First event" > events.log
+
+echo "Second event" >> events.log
+```
+
+The destination is normally opened using flags equivalent to:
+
+```text
+O_WRONLY | O_CREAT | O_APPEND
+```
+
+Append redirection is useful for:
+
+- Operational logs.
+- Backup histories.
+- Scheduled task reports.
+- Application diagnostics.
+- System administration records.
+
+### 6. Standard Input Redirection
+
+The `<` operator connects a file to standard input.
+
+```bash
+wc -l < data.txt
+```
+
+Bash opens the file and makes it available through file descriptor 0.
+
+Input and output redirection can be combined.
+
+```bash
+sort < names.txt > sorted-names.txt
+```
+
+The original input file remains unchanged when a separate output destination is used.
+
+### 7. Standard Error Redirection
+
+Standard error can be redirected independently from standard output.
+
+```bash
+ls /etc/hostname /missing-directory > results.txt 2> errors.txt
+```
+
+Normal output is written to `results.txt`.
+
+Diagnostic messages are written to `errors.txt`.
+
+Additional diagnostic messages can be appended:
+
+```bash
+ls /another-missing-directory 2>> errors.txt
+```
+
+### 8. File Descriptor Duplication
+
+The expression `2>&1` duplicates the current standard output destination onto standard error.
+
+```bash
+ls /etc/hostname /missing-directory > combined.log 2>&1
+```
+
+Resulting architecture:
+
+```text
+stdout (FD 1) --+
+                +--> combined.log
+stderr (FD 2) --+
+```
+
+Bash also supports:
+
+```bash
+ls /etc/hostname /missing-directory &> combined.log
+```
+
+File descriptor duplication copies the current descriptor association. It does not create a permanent relationship between descriptors.
+
+### 9. Redirection Execution Order
+
+Bash processes redirections from left to right.
+
+Example A:
+
+```bash
+ls /etc/hostname /missing-directory > output.txt 2>&1
+```
+
+Both streams are redirected to `output.txt`.
+
+Example B:
+
+```bash
+ls /etc/hostname /missing-directory 2>&1 > output.txt
+```
+
+Standard error is duplicated onto the original standard output destination before stdout is redirected.
+
+In an interactive terminal, the resulting behavior is:
+
+| Stream | Destination |
+|---|---|
+| stdout | output.txt |
+| stderr | Terminal |
+
+The order of redirection operators determines the final descriptor configuration.
+
+### 10. Output Suppression
+
+The `/dev/null` device discards written information.
+
+Suppress stdout:
+
+```bash
+command > /dev/null
+```
+
+Suppress stderr:
+
+```bash
+command 2> /dev/null
+```
+
+Suppress both streams:
+
+```bash
+command > /dev/null 2>&1
+```
+
+Suppressing output does not change the command's underlying success or failure.
+
+The exit status must still be inspected.
+
+### 11. Linux Pipes
+
+A pipe is a kernel-managed interprocess communication mechanism.
+
+The shell connects the standard output of one process to the standard input of another.
+
+```bash
+command1 | command2
+```
+
+Architecture:
+
+```text
+Process A
+    |
+stdout (FD 1)
+    |
+Kernel Pipe Buffer
+    |
+stdin (FD 0)
+    |
+Process B
+    |
+Final Output
+```
+
+The kernel temporarily buffers information between processes.
+
+Pipeline processes can execute concurrently.
+
+When the pipe buffer becomes full, a blocking writer waits until space becomes available.
+
+When no data is available, a blocking reader waits until data arrives or the write ends are closed.
+
+### 12. Multistage Pipelines
+
+Multiple commands can be combined into a processing workflow.
+
+```bash
+printf 'Linux\nBash\nLinux\nRHCSA\nBash\n' | sort | uniq -c
+```
+
+| Stage | Responsibility |
+|---|---|
+| printf | Generate input |
+| sort | Organize matching values |
+| uniq -c | Count adjacent matching lines |
+
+Expected output:
+
+```text
+2 Bash
+2 Linux
+1 RHCSA
+```
+
+Pipelines support modular command composition and efficient text processing.
+
+### 13. Standard Error and Pipes
+
+A normal pipe transfers stdout.
+
+```bash
+ls /etc/hostname /missing-directory | wc -l
+```
+
+Standard error remains connected to its existing destination.
+
+Both streams can be transferred using:
+
+```bash
+ls /etc/hostname /missing-directory 2>&1 | wc -l
+```
+
+Bash shorthand:
+
+```bash
+ls /etc/hostname /missing-directory |& wc -l
+```
+
+### 14. The tee Command
+
+The `tee` command reads standard input and writes information to standard output and one or more files.
+
+```bash
+hostname | tee hostname.txt
+```
+
+Architecture:
+
+```text
+Input Process
+     |
+    tee
+     |
+     +--> Standard Output
+     |
+     +--> Destination File
+```
+
+Append instead of overwrite:
+
+```bash
+date | tee -a hostname.txt
+```
+
+Generate a system report:
+
+```bash
+df -h | tee disk-report.txt
+```
+
+The command supports simultaneous monitoring and report generation.
+
+### 15. Pipeline Exit Status
+
+By default, Bash returns the exit status of the last command in a pipeline.
+
+```bash
+ls /missing-directory | wc -l
+
+echo $?
+```
+
+The expected pipeline status is zero because `wc` successfully processes the empty input, even though `ls` fails.
+
+This behavior can conceal earlier command failures.
+
+### 16. PIPESTATUS
+
+Bash provides the `PIPESTATUS` array to inspect individual pipeline command statuses.
+
+```bash
+ls /missing-directory | wc -l
+
+echo "${PIPESTATUS[@]}"
+```
+
+Expected result:
+
+```text
+2 0
+```
+
+The first value represents the failed `ls` command.
+
+The second represents the successful `wc` command.
+
+The array must be inspected immediately because subsequent commands replace its contents.
+
+### 17. Pipefail
+
+The `pipefail` shell option improves pipeline failure detection.
+
+```bash
+(
+    set -o pipefail
+
+    ls /missing-directory | wc -l
+
+    echo $?
+)
+```
+
+Expected exit status:
+
+```text
+2
+```
+
+With `pipefail` enabled, the pipeline returns the status of the rightmost command that failed, or zero if all commands succeed.
+
+Using a subshell limits the configuration change to the temporary execution environment.
+
+This is particularly useful in:
+
+- Bash automation.
+- Backup scripts.
+- CI/CD pipelines.
+- Infrastructure deployment.
+- System monitoring.
+
+### 18. Noclobber Protection
+
+Bash provides the `noclobber` option to prevent accidental overwriting of existing regular files.
+
+```bash
+(
+    set -o noclobber
+
+    echo "Replacement" > existing-file.txt
+)
+```
+
+If the regular file already exists, Bash normally refuses the overwrite.
+
+Append operations remain available:
+
+```bash
+echo "Additional information" >> existing-file.txt
+```
+
+An intentional overwrite can be performed using:
+
+```bash
+echo "Authorized replacement" >| existing-file.txt
+```
+
+### 19. Input and Output File Conflicts
+
+Redirecting input and output to the same regular file can destroy existing information.
+
+Unsafe operation:
+
+```bash
+sort < data.txt > data.txt
+```
+
+Bash truncates the destination before the command reads its input.
+
+Safer approach for a disposable lab file:
+
+```bash
+sort < data.txt > sorted-temp.txt && mv sorted-temp.txt data.txt
+```
+
+The replacement occurs only if sorting succeeds.
+
+Production implementations may also need to preserve ownership, permissions and other metadata.
+
+### 20. Real-World System Administration Applications
+
+Generate system resource reports:
+
+```bash
+df -h | tee disk-usage.txt
+
+free -h | tee memory-usage.txt
+```
+
+Count local account records:
+
+```bash
+wc -l < /etc/passwd
+```
+
+Search application logs:
+
+```bash
+grep -i error application.log | tee errors-report.txt
+```
+
+Collect container diagnostics:
+
+```bash
+docker logs expense-api 2>&1 | grep -i error | tee api-errors.log
+```
+
+The container example illustrates how Linux pipelines can support backend engineering and application operations.
+
+### 21. Troubleshooting Principles
+
+| Problem | Possible Cause |
+|---|---|
+| Output file unexpectedly empty | Overwrite redirection truncated the file |
+| Errors still appear on the terminal | Only stdout was redirected |
+| Pipeline reports success despite an error | Default last-command exit status |
+| Existing file cannot be overwritten | Noclobber enabled |
+| Command does not execute | Shell cannot open the redirection destination |
+| Input file becomes empty | Input and output reference the same file |
+| Incorrect individual pipeline statuses | PIPESTATUS inspected too late |
+
+### 22. Key Takeaways
+
+- Bash configures redirection before executing commands.
+- Standard input, output and error are independently configurable.
+- Overwrite redirection can truncate existing files.
+- Append redirection preserves existing contents.
+- File descriptor duplication depends on execution order.
+- Pipes provide kernel-managed communication between processes.
+- Normal pipelines transfer stdout.
+- The tee command supports simultaneous display and file output.
+- PIPESTATUS exposes individual pipeline results.
+- Pipefail improves automation failure detection.
+- Safe redirection practices protect existing information.
+
+### 23. Mastery Status
+
+**Current mastery:** L2 — Guided implementation reported complete.
+
+**Guided labs:** 9 of 9 reported complete.
+
+**Terminal output verification:** Pending.
+
+**Independent assessment:** Pending.
+
+**Formal troubleshooting assessment:** Pending.
+
+**Target mastery:** L4.

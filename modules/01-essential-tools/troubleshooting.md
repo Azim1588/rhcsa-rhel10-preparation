@@ -859,3 +859,693 @@ Use exit status to determine command completion status rather than relying exclu
 Guided troubleshooting is complete.
 
 Independent troubleshooting assessment remains pending.
+
+## Lesson 01.2.7 — Redirection and Pipes
+
+**Environment:** Server A — RHEL 10.3.
+
+**Practice directory:** `~/rhcsa-labs/redirection-pipes`.
+
+**Assessment status:** Formal troubleshooting assessment pending.
+
+### Troubleshooting Objectives
+
+- Identify incorrect redirection operators.
+- Diagnose unexpected file truncation.
+- Troubleshoot standard output and standard error destinations.
+- Understand redirection execution order.
+- Detect hidden pipeline failures.
+- Diagnose shell redirection errors.
+- Understand noclobber protection.
+- Apply safe file replacement practices.
+
+### Scenario 01 — Existing File Contents Are Overwritten
+
+#### Problem
+
+An administrator attempts to add information to an existing report, but the original contents disappear.
+
+#### Reproduce the Problem
+
+```bash
+cd ~/rhcsa-labs/redirection-pipes
+
+echo "Original information" > reports/overwrite-demo.txt
+
+echo "Additional information" > reports/overwrite-demo.txt
+
+cat reports/overwrite-demo.txt
+```
+
+#### Expected Result
+
+```text
+Additional information
+```
+
+#### Root Cause
+
+The `>` operator opens the destination file for writing and truncates its existing contents.
+
+The administrator used overwrite redirection instead of append redirection.
+
+#### Corrective Action
+
+```bash
+echo "Original information" > reports/overwrite-demo.txt
+
+echo "Additional information" >> reports/overwrite-demo.txt
+
+cat reports/overwrite-demo.txt
+```
+
+#### Expected Corrected Result
+
+```text
+Original information
+Additional information
+```
+
+#### Verification
+
+```bash
+wc -l reports/overwrite-demo.txt
+```
+
+Expected line count: 2.
+
+#### Prevention
+
+Use `>>` when existing information must be preserved.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Scenario 02 — Failed Command Truncates an Existing File
+
+#### Problem
+
+An existing report becomes empty even though the command responsible for generating new output fails.
+
+#### Reproduce the Problem
+
+```bash
+echo "Important report" > reports/truncation-demo.txt
+
+ls /missing-directory > reports/truncation-demo.txt
+
+echo $?
+
+wc -c reports/truncation-demo.txt
+```
+
+#### Expected Results
+
+- The `ls` command returns exit status 2.
+- A diagnostic message appears in the terminal.
+- The report file contains zero bytes.
+
+#### Root Cause
+
+Bash configures output redirection before executing the command.
+
+The destination file is truncated before `ls` attempts to access the nonexistent directory.
+
+#### Corrective Action
+
+Generate output in a temporary file and replace the original report only when the command succeeds.
+
+```bash
+echo "Important report" > reports/truncation-demo.txt
+
+ls /missing-directory > reports/temp-report.txt &&
+    mv reports/temp-report.txt reports/truncation-demo.txt
+
+cat reports/truncation-demo.txt
+```
+
+#### Expected Result
+
+```text
+Important report
+```
+
+The original report remains unchanged because the failed command prevents `mv` from executing.
+
+#### Prevention
+
+Use conditional execution and separate temporary output files when replacing important information.
+
+Production scripts should also consider secure temporary file creation, cleanup and metadata preservation.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Scenario 03 — Standard Error Remains Visible
+
+#### Problem
+
+A command's output is redirected to a file, but diagnostic messages continue appearing in the terminal.
+
+#### Reproduce the Problem
+
+```bash
+ls /etc/hostname /missing-directory > reports/stdout-demo.txt
+```
+
+#### Expected Behavior
+
+Normal output is saved to the file.
+
+The error message remains visible in the terminal.
+
+#### Root Cause
+
+The `>` operator redirects only file descriptor 1.
+
+File descriptor 2 remains connected to its original destination.
+
+#### Corrective Action A — Separate Streams
+
+```bash
+ls /etc/hostname /missing-directory \
+    > reports/stdout-demo.txt \
+    2> logs/stderr-demo.log
+```
+
+#### Corrective Action B — Combine Streams
+
+```bash
+ls /etc/hostname /missing-directory \
+    > logs/combined-demo.log 2>&1
+```
+
+#### Verification
+
+```bash
+cat reports/stdout-demo.txt
+
+cat logs/stderr-demo.log
+
+cat logs/combined-demo.log
+```
+
+#### Prevention
+
+Determine whether normal output and diagnostic messages should be separated, combined or discarded before configuring redirection.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Scenario 04 — Incorrect Redirection Order
+
+#### Problem
+
+An administrator attempts to capture both output streams, but standard error remains visible in the terminal.
+
+#### Incorrect Implementation
+
+```bash
+ls /etc/hostname /missing-directory \
+    2>&1 > reports/order-error.txt
+```
+
+#### Root Cause
+
+Bash processes redirections from left to right.
+
+The first operation duplicates the current stdout destination onto stderr.
+
+The second operation redirects stdout to the destination file.
+
+Standard error remains connected to the original stdout destination.
+
+#### Corrective Action
+
+```bash
+ls /etc/hostname /missing-directory \
+    > reports/order-correct.txt 2>&1
+```
+
+#### Verification
+
+```bash
+wc -l reports/order-error.txt reports/order-correct.txt
+
+cat reports/order-correct.txt
+```
+
+#### Expected Results
+
+| File | Expected Lines |
+|---|---:|
+| order-error.txt | 1 |
+| order-correct.txt | 2 |
+
+#### Prevention
+
+When combining streams into a file, configure stdout redirection before duplicating its destination onto stderr.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Scenario 05 — Pipeline Reports Success Despite a Failure
+
+#### Problem
+
+An automation workflow reports successful execution even though an earlier pipeline command fails.
+
+#### Reproduce the Problem
+
+```bash
+(
+    set +o pipefail
+
+    ls /missing-directory | wc -l
+
+    echo "Pipeline status: $?"
+)
+```
+
+#### Expected Result
+
+```text
+Pipeline status: 0
+```
+
+#### Root Cause
+
+By default, Bash uses the exit status of the final command in a pipeline.
+
+The `ls` command fails, but `wc` successfully processes empty input.
+
+#### Diagnostic Procedure
+
+```bash
+ls /missing-directory | wc -l
+
+echo "${PIPESTATUS[@]}"
+```
+
+Expected result:
+
+```text
+2 0
+```
+
+#### Corrective Action
+
+```bash
+(
+    set -o pipefail
+
+    ls /missing-directory | wc -l
+
+    echo "Pipeline status: $?"
+)
+```
+
+#### Expected Corrected Result
+
+```text
+Pipeline status: 2
+```
+
+#### Prevention
+
+Consider enabling `pipefail` in automation scripts that must detect failures across multiple pipeline stages.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Scenario 06 — PIPESTATUS Contains Unexpected Values
+
+#### Problem
+
+An administrator attempts to inspect individual pipeline exit statuses but receives unexpected results.
+
+#### Reproduce the Problem
+
+```bash
+ls /missing-directory | wc -l
+
+echo "Checking pipeline"
+
+echo "${PIPESTATUS[@]}"
+```
+
+#### Expected Result
+
+```text
+0
+```
+
+#### Root Cause
+
+The intervening `echo` command replaces the previous PIPESTATUS array.
+
+PIPESTATUS describes the most recent foreground pipeline, including a single simple command.
+
+#### Corrective Action
+
+Inspect the array immediately:
+
+```bash
+ls /missing-directory | wc -l
+
+echo "${PIPESTATUS[@]}"
+```
+
+Expected result:
+
+```text
+2 0
+```
+
+Alternatively, preserve the values:
+
+```bash
+ls /missing-directory | wc -l
+
+statuses=("${PIPESTATUS[@]}")
+
+echo "${statuses[@]}"
+```
+
+#### Prevention
+
+Capture pipeline exit statuses immediately before executing additional commands.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Scenario 07 — Existing File Cannot Be Overwritten
+
+#### Problem
+
+Bash refuses to redirect output into an existing regular file.
+
+#### Reproduce the Problem
+
+```bash
+(
+    set +o noclobber
+
+    echo "Original information" > reports/noclobber-demo.txt
+
+    set -o noclobber
+
+    echo "Replacement information" > reports/noclobber-demo.txt
+)
+```
+
+#### Expected Diagnostic Message
+
+```text
+bash: reports/noclobber-demo.txt: cannot overwrite existing file
+```
+
+#### Root Cause
+
+The Bash noclobber option prevents accidental overwriting of existing regular files through the `>` operator.
+
+#### Diagnostic Procedure
+
+```bash
+set -o | grep noclobber
+
+ls -l reports/noclobber-demo.txt
+```
+
+Inspect the shell option in the shell where the error occurred. Changes made inside a subshell do not modify the parent shell.
+
+#### Corrective Action A — Append Information
+
+```bash
+echo "Additional information" >> reports/noclobber-demo.txt
+```
+
+#### Corrective Action B — Explicitly Authorize Overwrite
+
+```bash
+echo "Authorized replacement" >| reports/noclobber-demo.txt
+```
+
+#### Verification
+
+```bash
+cat reports/noclobber-demo.txt
+```
+
+Expected result:
+
+```text
+Authorized replacement
+```
+
+#### Prevention
+
+Understand why overwrite protection is enabled before disabling or overriding it.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Scenario 08 — Input File Becomes Empty During Processing
+
+#### Problem
+
+A text file becomes empty after an administrator attempts to sort its contents.
+
+#### Reproduce the Problem
+
+Use only a disposable practice file.
+
+```bash
+printf 'Linux\nBash\nRHCSA\n' > data/unsafe-demo.txt
+
+sort < data/unsafe-demo.txt > data/unsafe-demo.txt
+
+wc -c data/unsafe-demo.txt
+```
+
+#### Expected Result
+
+The file contains zero bytes under normal Bash settings.
+
+#### Root Cause
+
+The input and output redirections reference the same file.
+
+Bash truncates the output destination before the sort command reads its input.
+
+#### Corrective Action
+
+```bash
+printf 'Linux\nBash\nRHCSA\n' > data/unsafe-demo.txt
+
+sort < data/unsafe-demo.txt > data/sorted-temp.txt &&
+    mv data/sorted-temp.txt data/unsafe-demo.txt
+```
+
+#### Verification
+
+```bash
+cat data/unsafe-demo.txt
+
+wc -l data/unsafe-demo.txt
+```
+
+Expected contents:
+
+```text
+Bash
+Linux
+RHCSA
+```
+
+Expected line count: 3.
+
+#### Prevention
+
+Do not use the same regular file as both input and overwrite output in a command.
+
+Generate results separately and replace the original only after successful execution.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Scenario 09 — Redirection Fails Before Command Execution
+
+#### Problem
+
+A command fails because Bash cannot create its output destination.
+
+#### Reproduce the Problem
+
+```bash
+echo "Test message" > nonexistent-folder/report.txt
+
+echo $?
+```
+
+This example assumes the destination directory does not already exist.
+
+#### Expected Diagnostic Message
+
+```text
+bash: nonexistent-folder/report.txt: No such file or directory
+```
+
+#### Root Cause
+
+Output redirection can create a missing file but cannot automatically create missing parent directories.
+
+Bash fails while preparing the destination, preventing the command from executing.
+
+#### Diagnostic Procedure
+
+```bash
+pwd
+
+ls -ld nonexistent-folder
+```
+
+#### Corrective Action
+
+```bash
+mkdir -p nonexistent-folder
+
+echo "Test message" > nonexistent-folder/report.txt
+```
+
+#### Verification
+
+```bash
+cat nonexistent-folder/report.txt
+
+ls -l nonexistent-folder/report.txt
+```
+
+Expected contents:
+
+```text
+Test message
+```
+
+#### Prevention
+
+Verify destination paths, directory existence and permissions before redirecting output.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Scenario 10 — Pipeline Does Not Process Standard Error
+
+#### Problem
+
+A pipeline processes normal output but excludes diagnostic messages.
+
+#### Reproduce the Problem
+
+```bash
+ls /etc/hostname /missing-directory | wc -l
+```
+
+Expected line count: 1.
+
+The diagnostic message appears separately in the terminal.
+
+#### Root Cause
+
+A normal pipe connects standard output to the receiving command's standard input.
+
+Standard error is not automatically included.
+
+#### Corrective Action
+
+```bash
+ls /etc/hostname /missing-directory 2>&1 | wc -l
+```
+
+Alternatively:
+
+```bash
+ls /etc/hostname /missing-directory |& wc -l
+```
+
+#### Expected Result
+
+```text
+2
+```
+
+#### Prevention
+
+Identify which output streams must participate in the pipeline before connecting commands.
+
+**Status:** Practice scenario documented; independent verification pending.
+
+### Troubleshooting Command Reference
+
+| Command or Operator | Diagnostic Purpose |
+|---|---|
+| `cat` | Inspect file contents |
+| `wc -l` | Verify line counts |
+| `wc -c` | Verify file size in bytes |
+| `ls -l` | Inspect file metadata |
+| `ls -ld` | Inspect destination directory |
+| `diff -u` | Compare file contents |
+| `echo $?` | Inspect the previous exit status |
+| `echo "${PIPESTATUS[@]}"` | Inspect individual pipeline statuses |
+| `set -o` | Inspect shell options |
+| `set -o pipefail` | Enable pipeline failure detection |
+| `set -o noclobber` | Enable overwrite protection |
+| `tee` | Display and save output |
+| `2>&1` | Duplicate stdout destination onto stderr |
+| `>|` | Explicitly override noclobber |
+
+### Troubleshooting Summary
+
+| ID | Problem | Root Cause | Corrective Action |
+|---|---|---|---|
+| RP-01 | Existing contents overwritten | Incorrect redirection operator | Use append redirection |
+| RP-02 | Failed command empties file | Truncation before execution | Use temporary output and conditional replacement |
+| RP-03 | Errors remain visible | Only stdout redirected | Redirect stderr explicitly |
+| RP-04 | Incorrect stream destinations | Redirection order | Configure stdout before descriptor duplication |
+| RP-05 | Hidden pipeline failure | Default pipeline exit status | Enable pipefail |
+| RP-06 | Incorrect PIPESTATUS values | Subsequent command execution | Capture statuses immediately |
+| RP-07 | Overwrite rejected | Noclobber protection | Append or explicitly authorize overwrite |
+| RP-08 | Input file becomes empty | Same input and output destination | Use separate temporary output |
+| RP-09 | Command fails before execution | Missing destination directory | Create or correct destination path |
+| RP-10 | Pipeline excludes diagnostics | Pipe transfers stdout by default | Combine streams explicitly |
+
+### General Troubleshooting Methodology
+
+1. Identify the expected command behavior.
+2. Determine which file descriptors are involved.
+3. Inspect redirection operators and their execution order.
+4. Verify destination paths and permissions.
+5. Inspect file contents and metadata.
+6. Check command and pipeline exit statuses.
+7. Inspect relevant Bash options.
+8. Identify the underlying root cause.
+9. Apply a targeted corrective action.
+10. Verify the corrected behavior.
+
+### Key Lessons Learned
+
+- Redirection failures can occur before command execution.
+- A failed command can still truncate an existing destination file.
+- Standard output and standard error are independent streams.
+- File descriptor duplication depends on redirection order.
+- Pipeline success does not guarantee that every command succeeded.
+- PIPESTATUS must be inspected immediately.
+- Pipefail improves failure detection in automation.
+- Noclobber protects against certain accidental overwrites.
+- Separate temporary files reduce the risk of destructive file processing.
+- Successful troubleshooting requires verification rather than assumptions.
+
+### Assessment Status
+
+**Guided implementation:** Complete — self-reported.
+
+**Documented troubleshooting scenarios:** 10.
+
+**Independent troubleshooting verification:** Pending.
+
+**Current lesson mastery:** L2 — Provisional.
+
+**Target mastery:** L4.
+
+The scenarios and expected results provide a reference for future independent troubleshooting exercises. They are not recorded as independently verified practical results.
